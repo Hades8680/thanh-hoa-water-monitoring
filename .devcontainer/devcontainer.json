@@ -1,12 +1,6 @@
 {
   "name": "Thanh Hoa Water Monitoring (Docker)",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {
-      "moby": true,
-      "dockerDashComposeVersion": "v2"
-    }
-  },
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "forwardPorts": [8080, 3000],
   "portsAttributes": {
     "8080": {
