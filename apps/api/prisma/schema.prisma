@@ -1,0 +1,534 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  WATER_AUTHORITY
+  HEALTH_AUTHORITY
+  OPERATOR
+  UTILITY
+  AREA_OFFICER
+}
+
+enum StationType {
+  INDEPENDENT_IOT
+  UTILITY_SCADA
+  SAMPLING_POINT
+}
+
+enum StationStatus {
+  ONLINE
+  SIGNAL_LOSS
+  MAINTENANCE
+  NO_DATA
+}
+
+enum MeasurementSource {
+  INDEPENDENT_IOT
+  UTILITY_SCADA
+}
+
+enum QaqcStatus {
+  VALID
+  MAINTENANCE
+  OUT_OF_RANGE
+  FLATLINE
+  ANOMALY
+  MANUAL_FLAGGED
+}
+
+enum DeviceStatus {
+  ACTIVE
+  SIGNAL_LOSS
+  MAINTENANCE
+  FAULTY
+}
+
+enum MaintenanceType {
+  CALIBRATION
+  REPAIR
+  SIGNAL_LOSS
+  ROUTINE
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum LabSampleType {
+  INTERNAL_CHECK
+  EXTERNAL_INSPECTION
+  RECHECK_RESERVOIR
+  RECHECK_TAP
+  HANDHELD
+}
+
+enum InputChannel {
+  MANUAL
+  EXCEL
+  API
+}
+
+enum ObligationType {
+  INTERNAL_GROUP_A
+  INTERNAL_GROUP_B
+  PUBLIC_DISCLOSURE
+  QUARTERLY_REPORT
+}
+
+enum ObligationStatus {
+  COMPLIANT
+  OVERDUE
+  PENDING
+}
+
+enum IncidentCategory {
+  PHYSICO_CHEMICAL
+  MICROBIOLOGY
+  SIGNAL_LOSS
+  CALIBRATION_DUE
+  DATA_DISCREPANCY
+}
+
+enum IncidentSeverity {
+  RED
+  YELLOW
+}
+
+enum IncidentWorkflowStatus {
+  NEW
+  ACKNOWLEDGED
+  IN_PROGRESS
+  PENDING_VERIFICATION
+  CLOSED
+}
+
+enum EscalationLevel {
+  NONE
+  REMIND_1H
+  ESCALATE_4H
+  ESCALATE_24H
+}
+
+enum NotificationChannel {
+  ZALO_OA
+  SMS
+  EMAIL
+}
+
+enum NotificationLevel {
+  RED
+  YELLOW
+  CLOSED
+}
+
+enum FollowUpType {
+  MICROBIO_RESERVOIR
+  MICROBIO_TAP
+  PHYSICO_MONTHLY_3M
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+}
+
+enum ComplaintChannel {
+  HOTLINE
+  ZALO_OA
+  PORTAL_1022
+}
+
+enum ComplaintStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+model AdministrativeArea {
+  id           String        @id @default(cuid())
+  code         String        @unique
+  name         String
+  centerLat    Float
+  centerLng    Float
+  boundaryJson Json?
+  utilities    WaterUtility[]
+  plants       WaterPlant[]
+  serviceZones ServiceZone[]
+  stations     Station[]
+  users        User[]
+  incidents    Incident[]
+  complaints   CitizenComplaint[]
+}
+
+model WaterUtility {
+  id            String             @id @default(cuid())
+  code          String             @unique
+  name          String
+  licenseNumber String
+  contactPhone  String
+  contactEmail  String
+  areaId        String
+  area          AdministrativeArea @relation(fields: [areaId], references: [id])
+  plants        WaterPlant[]
+  users         User[]
+  labSamples    LabSample[]
+  obligations   ObligationRecord[]
+  incidents     Incident[]
+  followUps     FollowUpSchedule[]
+  complaints    CitizenComplaint[]
+  createdAt     DateTime           @default(now())
+}
+
+model WaterPlant {
+  id            String             @id @default(cuid())
+  code          String             @unique
+  name          String
+  utilityId     String
+  utility       WaterUtility       @relation(fields: [utilityId], references: [id])
+  areaId        String
+  area          AdministrativeArea @relation(fields: [areaId], references: [id])
+  capacityM3Day Int
+  lat           Float
+  lng           Float
+  serviceZones  ServiceZone[]
+  stations      Station[]
+  labSamples    LabSample[]
+  incidents     Incident[]
+}
+
+model ServiceZone {
+  id                    String             @id @default(cuid())
+  code                  String             @unique
+  name                  String
+  plantId               String
+  plant                 WaterPlant         @relation(fields: [plantId], references: [id])
+  areaId                String
+  area                  AdministrativeArea @relation(fields: [areaId], references: [id])
+  estimatedPopulation   Int
+  isPopulationEstimated Boolean            @default(true)
+  polygonJson           Json?
+  stations              Station[]
+}
+
+model Station {
+  id                 String               @id @default(cuid())
+  code               String               @unique
+  name               String
+  type               StationType
+  plantId            String
+  plant              WaterPlant           @relation(fields: [plantId], references: [id])
+  serviceZoneId      String?
+  serviceZone        ServiceZone?         @relation(fields: [serviceZoneId], references: [id])
+  areaId             String
+  area               AdministrativeArea   @relation(fields: [areaId], references: [id])
+  lat                Float
+  lng                Float
+  status             StationStatus        @default(ONLINE)
+  lastMeasuredAt     DateTime?
+  lastReceivedAt     DateTime?
+  measurements       Measurement[]
+  devices            Device[]
+  maintenanceTickets MaintenanceTicket[]
+  labSamples         LabSample[]
+  incidents          Incident[]
+  followUps          FollowUpSchedule[]
+}
+
+model User {
+  id                   String               @id @default(cuid())
+  email                String               @unique
+  passwordHash         String
+  fullName             String
+  title                String
+  role                 UserRole
+  utilityId            String?
+  utility              WaterUtility?        @relation(fields: [utilityId], references: [id])
+  areaId               String?
+  area                 AdministrativeArea?  @relation(fields: [areaId], references: [id])
+  isActive             Boolean              @default(true)
+  createdAt            DateTime             @default(now())
+  flagLogs             MeasurementFlagLog[]
+  assignedTickets      MaintenanceTicket[]  @relation("TicketAssignee")
+  createdTickets       MaintenanceTicket[]  @relation("TicketCreator")
+  enteredSamples       LabSample[]
+  assignedIncidents    Incident[]           @relation("IncidentAssignee")
+  closedIncidents      Incident[]           @relation("IncidentCloser")
+  incidentEvents       IncidentEventLog[]
+  handledComplaints    CitizenComplaint[]
+  auditLogs            AuditLog[]
+}
+
+model ParameterConfig {
+  code              String   @id
+  name              String
+  group             String   @default("A")
+  unit              String
+  sourceType        String
+  minValue          Float?
+  maxValue          Float?
+  exclusiveMax      Boolean  @default(false)
+  textRule          String?
+  thresholdDisplay  String
+  wqciWeight        Int      @default(1)
+  deviceErrorMargin Float?
+  sensorMinRange    Float?
+  sensorMaxRange    Float?
+  isDraft           Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+}
+
+model Measurement {
+  id                   String               @id @default(cuid())
+  stationId            String
+  station              Station              @relation(fields: [stationId], references: [id])
+  deviceId             String?
+  device               Device?              @relation(fields: [deviceId], references: [id])
+  parameterCode        String
+  source               MeasurementSource    @default(INDEPENDENT_IOT)
+  rawValue             Float
+  unit                 String
+  measuredAt           DateTime
+  receivedAt           DateTime             @default(now())
+  qaqcStatus           QaqcStatus           @default(VALID)
+  isCompliant          Boolean
+  appliedThresholdText String
+  flagLogs             MeasurementFlagLog[]
+
+  @@index([stationId, parameterCode, measuredAt])
+  @@index([measuredAt])
+  @@index([qaqcStatus])
+}
+
+model MeasurementFlagLog {
+  id             String      @id @default(cuid())
+  measurementId  String
+  measurement    Measurement @relation(fields: [measurementId], references: [id])
+  previousStatus QaqcStatus
+  newStatus      QaqcStatus
+  reason         String
+  flaggedById    String
+  flaggedBy      User        @relation(fields: [flaggedById], references: [id])
+  createdAt      DateTime    @default(now())
+}
+
+model Device {
+  id                   String              @id @default(cuid())
+  serialNumber         String              @unique
+  name                 String
+  model                String
+  stationId            String
+  station              Station             @relation(fields: [stationId], references: [id])
+  isLegalDevice        Boolean             @default(true)
+  status               DeviceStatus        @default(ACTIVE)
+  uptimePercent30d     Float               @default(99.0)
+  lastHeartbeatAt      DateTime?
+  lastSignalLossReason String?
+  calibrationDate      DateTime
+  calibrationExpiresAt DateTime
+  measurements         Measurement[]
+  maintenanceTickets   MaintenanceTicket[]
+}
+
+model MaintenanceTicket {
+  id             String            @id @default(cuid())
+  code           String            @unique
+  deviceId       String
+  device         Device            @relation(fields: [deviceId], references: [id])
+  stationId      String
+  station        Station           @relation(fields: [stationId], references: [id])
+  type           MaintenanceType
+  status         MaintenanceStatus @default(OPEN)
+  title          String
+  description    String
+  downtimeReason String?
+  assignedToId   String?
+  assignedTo     User?             @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  createdById    String?
+  createdBy      User?             @relation("TicketCreator", fields: [createdById], references: [id])
+  createdAt      DateTime          @default(now())
+  resolvedAt     DateTime?
+}
+
+model LabSample {
+  id               String            @id @default(cuid())
+  sampleCode       String            @unique
+  stationId        String?
+  station          Station?          @relation(fields: [stationId], references: [id])
+  plantId          String
+  plant            WaterPlant        @relation(fields: [plantId], references: [id])
+  utilityId        String
+  utility          WaterUtility      @relation(fields: [utilityId], references: [id])
+  sampleType       LabSampleType
+  sampledAt        DateTime
+  receivedAt       DateTime          @default(now())
+  labUnit          String
+  enteredById      String?
+  enteredBy        User?             @relation(fields: [enteredById], references: [id])
+  inputChannel     InputChannel      @default(MANUAL)
+  overallCompliant Boolean
+  note             String?
+  results          LabSampleResult[]
+  createdAt        DateTime          @default(now())
+
+  @@index([utilityId, sampledAt])
+}
+
+model LabSampleResult {
+  id                   String    @id @default(cuid())
+  sampleId             String
+  sample               LabSample @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  parameterCode        String
+  value                Float?
+  textValue            String?
+  unit                 String
+  isCompliant          Boolean
+  appliedThresholdText String
+}
+
+model ObligationRecord {
+  id          String           @id @default(cuid())
+  utilityId   String
+  utility     WaterUtility     @relation(fields: [utilityId], references: [id])
+  period      String
+  type        ObligationType
+  dueDate     DateTime
+  submittedAt DateTime?
+  status      ObligationStatus
+  note        String?
+
+  @@index([utilityId, period])
+}
+
+model Incident {
+  id                   String                 @id @default(cuid())
+  code                 String                 @unique
+  stationId            String?
+  station              Station?               @relation(fields: [stationId], references: [id])
+  plantId              String?
+  plant                WaterPlant?            @relation(fields: [plantId], references: [id])
+  utilityId            String
+  utility              WaterUtility           @relation(fields: [utilityId], references: [id])
+  areaId               String
+  area                 AdministrativeArea     @relation(fields: [areaId], references: [id])
+  category             IncidentCategory
+  severity             IncidentSeverity
+  workflowStatus       IncidentWorkflowStatus @default(NEW)
+  escalationLevel      EscalationLevel        @default(NONE)
+  parameterCode        String?
+  triggerSource        String
+  triggerRecordId      String?
+  triggerSummary       String
+  appliedThresholdText String?
+  slaDeadlineAt        DateTime?
+  assignedToRole       UserRole?
+  assignedToUserId     String?
+  assignedToUser       User?                  @relation("IncidentAssignee", fields: [assignedToUserId], references: [id])
+  explanation          String?
+  correctiveAction     String?
+  verificationEvidence String?
+  closeBasis           String?
+  closedById           String?
+  closedBy             User?                  @relation("IncidentCloser", fields: [closedById], references: [id])
+  closedAt             DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  events               IncidentEventLog[]
+  notifications        AlertNotification[]
+  followUps            FollowUpSchedule[]
+  complaints           CitizenComplaint[]
+
+  @@index([workflowStatus, severity])
+  @@index([utilityId])
+  @@index([areaId])
+}
+
+model IncidentEventLog {
+  id         String                  @id @default(cuid())
+  incidentId String
+  incident   Incident                @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  actorId    String?
+  actor      User?                   @relation(fields: [actorId], references: [id])
+  action     String
+  fromStatus IncidentWorkflowStatus?
+  toStatus   IncidentWorkflowStatus?
+  note       String?
+  createdAt  DateTime                @default(now())
+}
+
+model AlertNotification {
+  id            String              @id @default(cuid())
+  incidentId    String
+  incident      Incident            @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  level         NotificationLevel
+  channel       NotificationChannel
+  recipientRole UserRole
+  recipientName String
+  message       String
+  sentAt        DateTime            @default(now())
+  status        String              @default("SENT")
+}
+
+model FollowUpSchedule {
+  id                String         @id @default(cuid())
+  incidentId        String
+  incident          Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  utilityId         String
+  utility           WaterUtility   @relation(fields: [utilityId], references: [id])
+  stationId         String?
+  station           Station?       @relation(fields: [stationId], references: [id])
+  type              FollowUpType
+  title             String
+  dueDate           DateTime
+  status            FollowUpStatus @default(PENDING)
+  completedSampleId String?
+  createdAt         DateTime       @default(now())
+}
+
+model CitizenComplaint {
+  id               String             @id @default(cuid())
+  code             String             @unique
+  channel          ComplaintChannel
+  areaId           String
+  area             AdministrativeArea @relation(fields: [areaId], references: [id])
+  utilityId        String?
+  utility          WaterUtility?      @relation(fields: [utilityId], references: [id])
+  reporterName     String
+  reporterPhone    String
+  address          String
+  content          String
+  status           ComplaintStatus    @default(NEW)
+  linkedIncidentId String?
+  linkedIncident   Incident?          @relation(fields: [linkedIncidentId], references: [id])
+  handledById      String?
+  handledBy        User?              @relation(fields: [handledById], references: [id])
+  resolutionNote   String?
+  createdAt        DateTime           @default(now())
+  resolvedAt       DateTime?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  userRole   String
+  userName   String
+  action     String
+  entityType String
+  entityId   String
+  beforeJson Json?
+  afterJson  Json?
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}

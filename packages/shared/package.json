@@ -1,0 +1,16 @@
+{
+  "name": "@water/shared",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.esm.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "node --test tests/kpi.test.cjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

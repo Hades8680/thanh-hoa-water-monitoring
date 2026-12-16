@@ -1,0 +1,508 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Activity,
+  AlertOctagon,
+  ArrowRight,
+  Clock,
+  Cpu,
+  MessageSquareWarning,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  CATEGORY_LABELS,
+  ESCALATION_LABELS,
+  WORKFLOW_STATUS_LABELS,
+  type EscalationLevel,
+  type IncidentCategory,
+  type IncidentWorkflowStatus,
+} from '@water/shared';
+import { apiClient, formatDateTime, formatNumber } from '../api/client';
+import { QualityTrafficBadge, StatusBadge } from '../components/StatusBadge';
+import { ThanhHoaMap } from '../components/ThanhHoaMap';
+import { useAuth } from '../context/AuthContext';
+import { ROLE_SHORT_LABELS } from '../utils/labels';
+
+export function OverviewPage() {
+  const [period, setPeriod] = useState<'24h' | '7d' | '30d' | 'quarter'>('30d');
+  const navigate = useNavigate();
+  const { canAccessScreen } = useAuth();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['dashboard-overview', period],
+    queryFn: async () => (await apiClient.get('/dashboard/overview', { params: { period } })).data,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-14 rounded-xl bg-white border border-slate-200" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-32 rounded-xl bg-white border border-slate-200" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+        Không tải được dữ liệu tổng quan M1. Vui lòng kiểm tra kết nối máy chủ API.
+      </div>
+    );
+  }
+
+  const { kpis, mapStations, openAlerts, trend30Days, bottom5Utilities } = data;
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header & Period Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+        <div>
+          <h1 className="text-lg font-bold text-slate-900">
+            M1 · Tổng quan giám sát chất lượng nước sạch Thanh Hóa
+          </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-sky-600" />
+              Cập nhật bảng điều khiển: <b className="text-slate-700">{formatDateTime(data.updatedAt)}</b>
+            </span>
+            <span>
+              Dữ liệu trạm gần nhất:{' '}
+              <b className="text-slate-700">{formatDateTime(data.latestDataReceivedAt)}</b>
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+          {(
+            [
+              { key: '24h', label: '24 giờ' },
+              { key: '7d', label: '7 ngày' },
+              { key: '30d', label: '30 ngày' },
+              { key: 'quarter', label: 'Quý' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.key}
+              onClick={() => setPeriod(opt.key)}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${
+                period === opt.key
+                  ? 'bg-white text-sky-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 6 KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        {/* K1 WQCI */}
+        <button
+          type="button"
+          onClick={() => navigate('/stations')}
+          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              K1 · WQCI
+            </span>
+            <Activity className="w-4 h-4 text-sky-600" />
+          </div>
+          <div className="my-2">
+            <div className="text-2xl font-bold tabular-nums text-slate-900">
+              {kpis.k1.value !== null ? `${kpis.k1.value}%` : 'Không đủ DL'}
+            </div>
+            <div className="mt-1">
+              <QualityTrafficBadge status={kpis.k1.status} />
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500 leading-snug">
+            {formatNumber(kpis.k1.validRecords)} bản ghi hợp lệ
+            {kpis.k1.excludedRecords > 0 && (
+              <span className="text-amber-700"> · loại {kpis.k1.excludedRecords} QA/QC</span>
+            )}
+          </div>
+        </button>
+
+        {/* K2 Population */}
+        <button
+          type="button"
+          onClick={() => navigate('/stations')}
+          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              K2 · Dân số đạt chuẩn
+            </span>
+            <Users className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="my-2">
+            <div className="text-2xl font-bold tabular-nums text-slate-900">
+              {kpis.k2.value !== null ? `${kpis.k2.value}%` : 'Không đủ DL'}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-1">
+              <StatusBadge tone="INFO" label="Ước tính" size="xs" icon="none" />
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500 tabular-nums">
+            {formatNumber(kpis.k2.greenPopulation)} / {formatNumber(kpis.k2.totalPopulation)} dân
+          </div>
+        </button>
+
+        {/* K3 Open Breaches */}
+        <button
+          type="button"
+          onClick={() => navigate('/incidents')}
+          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-rose-400 hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              K3 · Vượt ngưỡng mở
+            </span>
+            <AlertOctagon className="w-4 h-4 text-rose-600" />
+          </div>
+          <div className="my-2">
+            <div className="text-2xl font-bold tabular-nums text-slate-900">{kpis.k3.value}</div>
+            <div className="mt-1">
+              <StatusBadge
+                tone={kpis.k3.value === 0 ? 'GREEN' : 'RED'}
+                label={kpis.k3.value === 0 ? 'Không có sự cố' : `${kpis.k3.redCount} Đỏ · ${kpis.k3.yellowCount} Vàng`}
+                size="xs"
+              />
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500">
+            Tổng {kpis.k3.totalOpenAlerts} sự kiện đang theo dõi
+          </div>
+        </button>
+
+        {/* K5 Station Uptime */}
+        <button
+          type="button"
+          onClick={() => navigate(canAccessScreen('M4') ? '/devices' : '/stations')}
+          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              K5 · Uptime trạm
+            </span>
+            <Cpu className="w-4 h-4 text-sky-600" />
+          </div>
+          <div className="my-2">
+            <div className="text-2xl font-bold tabular-nums text-slate-900">
+              {kpis.k5.value !== null ? `${kpis.k5.value}%` : 'Không đủ DL'}
+            </div>
+            <div className="mt-1">
+              <StatusBadge
+                tone={kpis.k5.status}
+                label={kpis.k5.status === 'GREEN' ? 'Đạt ≥95%' : 'Cần kiểm tra'}
+                size="xs"
+              />
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500">
+            {kpis.k5.onlineStations}/{kpis.k5.totalStations} online · {kpis.k5.signalLossStations} mất tín hiệu
+          </div>
+        </button>
+
+        {/* Violating Utilities */}
+        <button
+          type="button"
+          onClick={() => navigate(canAccessScreen('M2') ? '/utilities' : '/incidents')}
+          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-rose-400 hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              Đơn vị vi phạm / lỗi
+            </span>
+            <ShieldAlert className="w-4 h-4 text-rose-600" />
+          </div>
+          <div className="my-2">
+            <div className="text-2xl font-bold tabular-nums text-slate-900">
+              {kpis.violatingUtilities.value}
+              <span className="text-sm font-normal text-slate-400">
+                /{kpis.violatingUtilities.totalUtilities}
+              </span>
+            </div>
+            <div className="mt-1">
+              <StatusBadge
+                tone={kpis.violatingUtilities.value === 0 ? 'GREEN' : 'RED'}
+                label={kpis.violatingUtilities.value === 0 ? 'Tuân thủ đủ' : 'Cần xử lý'}
+                size="xs"
+              />
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500">
+            Vượt ngưỡng, trễ K7 hoặc lệch K8
+          </div>
+        </button>
+
+        {/* K9 Citizen Complaints */}
+        <button
+          type="button"
+          onClick={() => navigate('/incidents?tab=complaints')}
+          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-400 hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              K9 · Phản ánh dân
+            </span>
+            <MessageSquareWarning className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="my-2">
+            <div className="text-2xl font-bold tabular-nums text-slate-900">{kpis.k9.total}</div>
+            <div className="mt-1">
+              <StatusBadge
+                tone={kpis.k9.newCount > 0 ? 'YELLOW' : 'GREEN'}
+                label={`${kpis.k9.newCount} mới · ${kpis.k9.inProgressCount} đang xử lý`}
+                size="xs"
+              />
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500">
+            Đã xử lý: {kpis.k9.resolvedCount} (Hotline, Zalo OA, 1022)
+          </div>
+        </button>
+      </div>
+
+      {/* Row 2: Issues First (Open Alerts) + Map Overview */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        {/* Open Alerts Panel */}
+        <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Cảnh báo & sự cố đang mở ({openAlerts.length})
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Hiển thị vấn đề nghiêm trọng trước · bấm để mở hồ sơ xử lý M5
+              </p>
+            </div>
+            <button
+              onClick={() => navigate('/incidents')}
+              className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
+            >
+              Xem M5 <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
+            {openAlerts.length === 0 ? (
+              <div className="p-8 text-center text-xs text-slate-500">
+                Không có cảnh báo đang mở trong phạm vi được phân quyền.
+              </div>
+            ) : (
+              openAlerts.map((inc: any) => (
+                <button
+                  key={inc.id}
+                  type="button"
+                  onClick={() => navigate(`/incidents?id=${inc.id}`)}
+                  className="w-full text-left px-5 py-3.5 hover:bg-slate-50 transition block"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <StatusBadge
+                        tone={inc.severity === 'RED' ? 'RED' : 'YELLOW'}
+                        label={inc.severity === 'RED' ? 'Mức Đỏ' : 'Mức Vàng'}
+                        size="xs"
+                      />
+                      <span className="text-xs font-bold text-slate-900">{inc.code}</span>
+                      <StatusBadge
+                        tone="NEUTRAL"
+                        label={WORKFLOW_STATUS_LABELS[inc.workflowStatus as IncidentWorkflowStatus]}
+                        size="xs"
+                        icon="none"
+                      />
+                    </div>
+                    <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
+                      {formatDateTime(inc.createdAt)}
+                    </span>
+                  </div>
+                  <div className="text-xs font-medium text-slate-800 line-clamp-2">
+                    {inc.triggerSummary}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span>
+                      {inc.utility?.name} · {inc.area?.name}
+                    </span>
+                    <span className="text-[10px] font-medium text-amber-700">
+                      {inc.escalationLevel !== 'NONE'
+                        ? ESCALATION_LABELS[inc.escalationLevel as EscalationLevel]
+                        : CATEGORY_LABELS[inc.category as IncidentCategory]}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-500">
+                    Phụ trách:{' '}
+                    <b className="text-slate-700">
+                      {inc.assignedToUser?.fullName ||
+                        (inc.assignedToRole ? ROLE_SHORT_LABELS[inc.assignedToRole] : 'Chưa phân công')}
+                    </b>
+                    {inc.assignedToUser && inc.assignedToRole && (
+                      <span className="text-slate-400">
+                        {' '}
+                        ({ROLE_SHORT_LABELS[inc.assignedToRole] || inc.assignedToRole})
+                      </span>
+                    )}
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Province Map Overview */}
+        <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white shadow-xs p-4 flex flex-col">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Bản đồ trạng thái trạm quan trắc tỉnh Thanh Hóa
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Bấm trực tiếp vào điểm trạm để mở biểu đồ chi tiết & QA/QC tại M3
+              </p>
+            </div>
+            <button
+              onClick={() => navigate('/stations')}
+              className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
+            >
+              Mở toàn bản đồ M3 <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <ThanhHoaMap
+            stations={mapStations}
+            heightClass="h-[340px]"
+            onSelectStation={(stationId) => navigate(`/stations?stationId=${stationId}`)}
+          />
+        </div>
+      </div>
+
+      {/* Row 3: 30-day WQCI Trend + Bottom 5 Utilities */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        {/* 30-day WQCI Trend */}
+        <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Xu hướng chỉ số tuân thủ chất lượng nước (WQCI) 30 ngày
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Chỉ tính bản ghi QA/QC hợp lệ · Đường ngưỡng: Xanh ≥ 98%, Vàng ≥ 95%
+              </p>
+            </div>
+          </div>
+
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={trend30Days} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="wqciGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} />
+                <YAxis domain={[85, 100]} tick={{ fontSize: 11, fill: '#64748b' }} unit="%" />
+                <Tooltip
+                  formatter={(v: any) => [`${v}%`, 'WQCI']}
+                  labelFormatter={(l) => `Ngày ${l}`}
+                />
+                <ReferenceLine
+                  y={98}
+                  stroke="#10b981"
+                  strokeDasharray="4 4"
+                  label={{ value: '98% (Xanh)', position: 'insideTopRight', fill: '#059669', fontSize: 11 }}
+                />
+                <ReferenceLine
+                  y={95}
+                  stroke="#f59e0b"
+                  strokeDasharray="4 4"
+                  label={{ value: '95% (Vàng)', position: 'insideBottomRight', fill: '#d97706', fontSize: 11 }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="wqci"
+                  stroke="#0284c7"
+                  strokeWidth={2.2}
+                  fill="url(#wqciGrad)"
+                  connectNulls
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Bottom 5 Worst Utilities */}
+        <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">5 đơn vị cần chú ý nhất</h2>
+              <p className="text-[11px] text-slate-500">
+                Xếp từ điểm thấp nhất theo công thức 50% K1 + 20% K4 + 20% K7 + 10% K8
+              </p>
+            </div>
+            {canAccessScreen('M2') && (
+              <button
+                onClick={() => navigate('/utilities')}
+                className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
+              >
+                Bảng M2 <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="divide-y divide-slate-100 flex-1">
+            {bottom5Utilities.map((u: any) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() =>
+                  canAccessScreen('M2')
+                    ? navigate(`/utilities?selected=${u.id}`)
+                    : navigate('/incidents')
+                }
+                className="w-full text-left px-5 py-3 hover:bg-slate-50 transition flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900 truncate">{u.name}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    {u.areaName} · WQCI:{' '}
+                    <b className="tabular-nums">
+                      {u.wqci !== null ? `${u.wqci}%` : 'Không đủ DL'}
+                    </b>{' '}
+                    · Sự cố mở: <b>{u.openIncidentsCount}</b> · K7: <b>{u.k7Percent}%</b>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-bold tabular-nums text-slate-900">
+                    {u.score}
+                    <span className="text-[11px] font-normal text-slate-400">/100</span>
+                  </div>
+                  <QualityTrafficBadge status={u.wqciStatus} />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

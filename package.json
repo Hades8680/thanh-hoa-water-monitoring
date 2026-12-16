@@ -1,0 +1,19 @@
+{
+  "name": "thanh-hoa-water-monitoring",
+  "private": true,
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @water/api db:generate",
+    "db:migrate": "pnpm --filter @water/api db:migrate",
+    "db:push": "pnpm --filter @water/api db:push",
+    "db:seed": "pnpm --filter @water/api db:seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2"
+  }
+}
