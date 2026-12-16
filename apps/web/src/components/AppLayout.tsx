@@ -273,7 +273,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto min-w-0">{children}</main>
+        <main key={user.id} className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto min-w-0">
+          {children}
+        </main>
       </div>
     </div>
   );

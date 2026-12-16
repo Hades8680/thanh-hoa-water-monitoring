@@ -80,8 +80,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       { email, password },
     );
     localStorage.setItem('water_access_token', res.data.accessToken);
+    queryClient.removeQueries();
     setUser(res.data.user);
-    queryClient.clear();
   };
 
   const switchRole = async (payload: { role?: UserRole; userId?: string }) => {
@@ -92,8 +92,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         payload,
       );
       localStorage.setItem('water_access_token', res.data.accessToken);
+      queryClient.removeQueries();
       setUser(res.data.user);
-      queryClient.clear();
+      await queryClient.invalidateQueries();
     } finally {
       setSwitching(false);
     }
