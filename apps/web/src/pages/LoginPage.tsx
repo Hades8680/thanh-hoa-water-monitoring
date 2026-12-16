@@ -39,10 +39,14 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#071a2f] via-[#0b2948] to-[#0f3f6c] flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white">
+    <div
+      className="relative min-h-screen bg-[#071a2f] bg-cover bg-center bg-no-repeat flex items-center justify-center p-4"
+      style={{ backgroundImage: "url('/login-bg.jpg')" }}
+    >
+      <div className="pointer-events-none absolute inset-0 bg-[#071a2f]/30" />
+      <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden shadow-2xl border border-sky-200/20 bg-white/95 backdrop-blur-md">
         {/* Left: Official System Identity & Highlights */}
-        <div className="lg:col-span-6 bg-gradient-to-b from-[#0b2239] to-[#0f3559] p-8 sm:p-10 text-white flex flex-col justify-between">
+        <div className="lg:col-span-6 bg-[#0b2239]/85 backdrop-blur-md p-8 sm:p-10 text-white flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-7">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/40">
