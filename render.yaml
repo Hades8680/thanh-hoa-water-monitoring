@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: thanh-hoa-water-monitoring
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/render.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 12h
+      - key: DEMO_MODE
+        value: "false"
+      - key: SERVE_STATIC_WEB
+        value: "true"
