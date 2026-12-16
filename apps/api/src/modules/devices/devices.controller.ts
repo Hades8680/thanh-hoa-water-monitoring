@@ -8,7 +8,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthUser } from '../../common/types/auth-user';
 import { DevicesService } from './devices.service';
 
-@ApiTags('M4 - Devices & Operations')
+@ApiTags('Devices & Operations')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 // PRD Section 2: UTILITY does NOT view M4; AREA_OFFICER only views M1, M3, M5.

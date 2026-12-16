@@ -325,7 +325,7 @@ export function IncidentsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            M5 · Quản lý sự cố, cảnh báo & Phản ánh người dân
+            Quản lý sự cố, cảnh báo & Phản ánh người dân
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Quy trình 5 bước (Mới → Tiếp nhận → Đang xử lý → Chờ xác minh → Đóng) · Leo thang 1h /
@@ -567,7 +567,7 @@ export function IncidentsPage() {
                             .map((r: any) => (
                               <span
                                 key={r.id}
-                                title={`Ngưỡng dự thảo: ${r.appliedThresholdText}`}
+                                title={`Ngưỡng áp dụng: ${r.appliedThresholdText}`}
                                 className={`px-2 py-0.5 rounded border text-[11px] tabular-nums ${
                                   r.isCompliant
                                     ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800'
@@ -632,7 +632,7 @@ export function IncidentsPage() {
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
-                      <div className="font-bold">Kiểm tra điều kiện đóng sự cố (PRD mục 5.3)</div>
+                      <div className="font-bold">Kiểm tra điều kiện đóng sự cố</div>
                       <div>{detail.stabilityCheck.note}</div>
                       {detail.stabilityCheck.recentLabPassing && (
                         <div className="font-semibold mt-0.5">
@@ -663,11 +663,6 @@ export function IncidentsPage() {
                         <div className="font-bold text-slate-900 flex items-center gap-1.5">
                           <UserCheck className="w-4 h-4 text-sky-600" />
                           Giao việc / Chỉ đạo xử lý
-                          {user.role === 'CUSTOMER' && (
-                            <span className="text-[10px] font-normal text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
-                              Quyền dự thảo · Khách hàng không đóng sự cố
-                            </span>
-                          )}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <select
@@ -784,7 +779,7 @@ export function IncidentsPage() {
                             onClick={() => {
                               if (closeBasis.trim().length < 5) {
                                 setCloseBasisError(
-                                  'Vui lòng nhập căn cứ xác minh / lý do đóng sự cố (tối thiểu 5 ký tự) theo quy định PRD.',
+                                  'Vui lòng nhập căn cứ xác minh / lý do đóng sự cố (tối thiểu 5 ký tự).',
                                 );
                                 return;
                               }
@@ -818,10 +813,10 @@ export function IncidentsPage() {
                     ) : (
                       <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500">
                         {user?.role === 'CUSTOMER'
-                          ? 'Theo PRD mục 2, vai trò Khách hàng không có quyền đóng sự cố.'
+                          ? 'Tài khoản Lãnh đạo tỉnh có quyền theo dõi và chỉ đạo xử lý; quyền xác minh đóng sự cố thuộc cơ quan chuyên môn.'
                           : detail.category === 'MICROBIOLOGY'
-                            ? 'Sự cố vi sinh phải do Cơ quan y tế (CDC / Sở Y tế) xác minh và đóng.'
-                            : 'Chuyển sang vai trò Cơ quan quản lý cấp nước để thực hiện xác minh & đóng sự cố này.'}
+                            ? 'Sự cố vi sinh thuộc thẩm quyền xác minh và đóng của Cơ quan Y tế (CDC / Sở Y tế).'
+                            : 'Sự cố hóa lý / vận hành thuộc thẩm quyền xác minh và đóng của Cơ quan Quản lý cấp nước (Sở Xây dựng).'}
                       </div>
                     )}
                   </div>

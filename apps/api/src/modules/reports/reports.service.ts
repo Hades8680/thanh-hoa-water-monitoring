@@ -112,7 +112,7 @@ export class ReportsService {
         textValue: r.textValue ?? null,
         unit: cfg?.unit ?? '–',
         isCompliant,
-        appliedThresholdText: cfg?.thresholdDisplay ?? 'Theo cấu hình dự thảo',
+        appliedThresholdText: cfg?.thresholdDisplay ?? 'Theo quy chuẩn hiện hành',
       };
     });
 
@@ -511,8 +511,32 @@ export class ReportsService {
         utility: { select: { id: true, code: true, name: true } },
         station: { select: { id: true, code: true, name: true } },
       },
-      orderBy: { dueDate: 'asc' },
+      orderBy: [{ status: 'asc' }, { dueDate: 'asc' }],
     });
+  }
+
+  async completeFollowUp(id: string, user: AuthUser) {
+    const fu = await this.prisma.followUpSchedule.findUnique({ where: { id } });
+    if (!fu) {
+      throw new BadRequestException('Không tìm thấy lịch lấy mẫu hậu kiểm.');
+    }
+    if (user.role === UserRole.UTILITY && user.utilityId && fu.utilityId !== user.utilityId) {
+      throw new ForbiddenException('Chỉ được xác nhận lịch hậu kiểm thuộc đơn vị mình.');
+    }
+    const updated = await this.prisma.followUpSchedule.update({
+      where: { id },
+      data: { status: FollowUpStatus.COMPLETED },
+    });
+    await this.auditService.log({
+      user,
+      action: 'COMPLETE_FOLLOW_UP',
+      entityType: 'FollowUpSchedule',
+      entityId: fu.id,
+      beforeJson: { status: fu.status },
+      afterJson: { status: FollowUpStatus.COMPLETED },
+      reason: `Xác nhận hoàn thành lịch lấy mẫu hậu kiểm: ${fu.title}`,
+    });
+    return updated;
   }
 
   async getReportSummary(user: AuthUser, periodType: 'week' | 'month' | 'quarter' = 'month') {
@@ -708,9 +732,7 @@ export class ReportsService {
       doc
         .fontSize(8)
         .fillColor('#64748b')
-        .text(
-          'Lưu ý: Các ngưỡng quy chuẩn và trọng số xếp hạng đang áp dụng theo cấu hình dự thảo PRD 1.0.',
-        );
+        .text('Nguồn: Hệ thống Giám sát Chất lượng Nước sạch Tỉnh Thanh Hóa.');
 
       doc.end();
     });

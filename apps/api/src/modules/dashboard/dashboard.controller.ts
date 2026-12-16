@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AuthUser } from '../../common/types/auth-user';
 import { DashboardService } from './dashboard.service';
 
-@ApiTags('M1 - Dashboard Overview')
+@ApiTags('Dashboard Overview')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('dashboard')

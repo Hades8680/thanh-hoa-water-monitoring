@@ -86,7 +86,7 @@ export function DevicesOpsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            M4 · Thiết bị quan trắc & Vận hành hệ thống
+            Thiết bị quan trắc & Vận hành hệ thống
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Theo dõi uptime (K5), mất tín hiệu &gt;30 phút, hạn hiệu chuẩn/kiểm định (K6 — báo trước
@@ -657,7 +657,7 @@ export function DevicesOpsPage() {
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 font-semibold"
               >
-                <MapPin className="w-3.5 h-3.5" /> Mở chi tiết trạm ở M3
+                <MapPin className="w-3.5 h-3.5" /> Mở chi tiết trạm
               </button>
 
               <div className="flex items-center gap-2">

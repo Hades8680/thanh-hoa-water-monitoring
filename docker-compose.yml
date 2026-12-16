@@ -31,7 +31,7 @@ services:
       API_PORT: 3000
       JWT_SECRET: ${JWT_SECRET:-thanh-hoa-water-super-secret-jwt-key-2026}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
-      DEMO_MODE: ${DEMO_MODE:-true}
+      DEMO_MODE: ${DEMO_MODE:-false}
     ports:
       - "${API_PORT:-3000}:3000"
 

@@ -39,14 +39,15 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   FLAG_MEASUREMENT: 'Gắn cờ QA/QC dữ liệu',
   CREATE_LAB_SAMPLE: 'Nhập mẫu xét nghiệm',
   EXPORT_REPORT: 'Xuất báo cáo',
-  UPDATE_THRESHOLD: 'Cập nhật ngưỡng dự thảo',
+  UPDATE_THRESHOLD: 'Cập nhật ngưỡng quy chuẩn',
+  COMPLETE_FOLLOW_UP: 'Hoàn thành lịch lấy mẫu hậu kiểm',
   CREATE_MAINTENANCE_TICKET: 'Tạo ticket bảo trì',
   UPDATE_MAINTENANCE_TICKET: 'Cập nhật ticket bảo trì',
   RENEW_CALIBRATION: 'Gia hạn hiệu chuẩn/kiểm định',
 };
 
 export const ROLE_SHORT_LABELS: Record<string, string> = {
-  CUSTOMER: 'Khách hàng',
+  CUSTOMER: 'Lãnh đạo tỉnh',
   WATER_AUTHORITY: 'CQ Quản lý cấp nước',
   HEALTH_AUTHORITY: 'Cơ quan Y tế',
   OPERATOR: 'Đơn vị vận hành',

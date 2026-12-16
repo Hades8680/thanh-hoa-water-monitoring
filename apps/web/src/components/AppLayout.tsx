@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  Activity,
   AlertTriangle,
   Award,
   Cpu,
@@ -13,10 +12,10 @@ import {
   MapPin,
   Menu,
   RefreshCw,
-  ShieldCheck,
+  UserCircle2,
   X,
 } from 'lucide-react';
-import type { ScreenCode, UserRole } from '@water/shared';
+import type { ScreenCode } from '@water/shared';
 import clsx from 'clsx';
 import { useAuth } from '../context/AuthContext';
 
@@ -28,20 +27,18 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { code: 'M1', label: 'M1 · Tổng quan toàn tỉnh', to: '/', icon: LayoutDashboard },
-  { code: 'M2', label: 'M2 · Xếp hạng đơn vị', to: '/utilities', icon: Award },
-  { code: 'M3', label: 'M3 · Bản đồ & Chi tiết trạm', to: '/stations', icon: MapPin },
-  { code: 'M4', label: 'M4 · Thiết bị & Vận hành', to: '/devices', icon: Cpu },
-  { code: 'M5', label: 'M5 · Sự cố & Xử lý', to: '/incidents', icon: AlertTriangle },
-  { code: 'M6', label: 'M6 · Báo cáo & Ngoại kiểm', to: '/reports', icon: FileSpreadsheet },
+  { code: 'M1', label: 'Tổng quan toàn tỉnh', to: '/', icon: LayoutDashboard },
+  { code: 'M2', label: 'Xếp hạng đơn vị', to: '/utilities', icon: Award },
+  { code: 'M3', label: 'Bản đồ & Chi tiết trạm', to: '/stations', icon: MapPin },
+  { code: 'M4', label: 'Thiết bị & Vận hành', to: '/devices', icon: Cpu },
+  { code: 'M5', label: 'Sự cố & Xử lý', to: '/incidents', icon: AlertTriangle },
+  { code: 'M6', label: 'Báo cáo & Ngoại kiểm', to: '/reports', icon: FileSpreadsheet },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, demoAccounts, switchRole, switching, logout, canAccessScreen } = useAuth();
+  const { user, logout, canAccessScreen } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
   const queryClient = useQueryClient();
 
   const handleManualRefresh = async () => {
@@ -57,23 +54,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const visibleNavs = NAV_ITEMS.filter((n) => canAccessScreen(n.code));
 
-  const handleRoleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const targetRole = e.target.value as UserRole;
-    await switchRole({ role: targetRole });
-    // Redirect to M1 if current route is forbidden in the new role
-    const currentNav = NAV_ITEMS.find((n) =>
-      n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to),
-    );
-    const targetAccount = demoAccounts.find((a) => a.role === targetRole);
-    if (
-      currentNav &&
-      targetAccount &&
-      !targetAccount.roleMeta.allowedScreens.includes(currentNav.code)
-    ) {
-      navigate('/');
-    }
-  };
-
   return (
     <div className="flex min-h-screen lg:h-screen lg:overflow-hidden bg-slate-100 text-slate-900">
       {/* Desktop Sidebar */}
@@ -86,7 +66,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="text-sm font-bold tracking-tight text-white leading-snug">
               Nước sạch Thanh Hóa
             </div>
-            <div className="text-[11px] text-sky-300/90">Giám sát & Điều hành (PRD 1.0)</div>
+            <div className="text-[11px] text-sky-300/90">Hệ thống Giám sát & Điều hành</div>
           </div>
         </div>
 
@@ -115,25 +95,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </NavLink>
             );
           })}
-
-          {/* Show locked screens hint so RBAC difference is crystal clear in demo */}
-          {NAV_ITEMS.filter((n) => !canAccessScreen(n.code)).length > 0 && (
-            <div className="mt-4 pt-4 border-t border-white/10 px-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Ngoài phạm vi vai trò
-              </div>
-              {NAV_ITEMS.filter((n) => !canAccessScreen(n.code)).map((locked) => (
-                <div
-                  key={locked.code}
-                  className="flex items-center gap-2 py-1 text-xs text-slate-500"
-                  title="Vai trò hiện tại không có quyền xem màn hình này theo PRD mục 2"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 opacity-50" />
-                  <span className="truncate line-through">{locked.label}</span>
-                </div>
-              ))}
-            </div>
-          )}
         </nav>
 
         <div className="border-t border-white/10 p-4 text-xs">
@@ -218,9 +179,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 border border-sky-200">
-                  <Activity className="h-3 w-3" /> Cấu hình dự thảo PRD 1.0
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  Giám sát trực tuyến
                 </span>
                 <span className="hidden md:inline text-xs text-slate-500 truncate">
                   {user.roleMeta.scopeDescription}
@@ -229,47 +191,26 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* Refresh + Demo Role Switcher */}
+          {/* Right Controls: Refresh + Account Info */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={handleManualRefresh}
               disabled={refreshing}
-              title="Làm mới toàn bộ số liệu trên màn hình hiện tại"
+              title="Làm mới toàn bộ số liệu trên phân hệ hiện tại"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 text-sky-600 ${refreshing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Làm mới</span>
             </button>
 
-            {demoAccounts.length > 0 && (
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="role-switcher"
-                  className="hidden sm:inline text-xs font-medium text-slate-500"
-                >
-                  Vai trò demo:
-                </label>
-                <div className="relative flex items-center">
-                  <select
-                    id="role-switcher"
-                    value={user.role}
-                    disabled={switching}
-                    onChange={handleRoleChange}
-                    className="rounded-lg border border-sky-300 bg-sky-50/70 py-1.5 pl-3 pr-8 text-xs font-semibold text-sky-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-                  >
-                    {demoAccounts.map((acc) => (
-                      <option key={acc.id} value={acc.role}>
-                        {acc.roleMeta.shortLabel} — {acc.fullName}
-                      </option>
-                    ))}
-                  </select>
-                  {switching && (
-                    <RefreshCw className="ml-2 h-3.5 w-3.5 animate-spin text-sky-600" />
-                  )}
-                </div>
+            <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+              <UserCircle2 className="h-4 w-4 text-sky-700 shrink-0" />
+              <div className="leading-tight">
+                <div className="text-xs font-semibold text-slate-900">{user.fullName}</div>
+                <div className="text-[10px] text-slate-500">{user.roleMeta.shortLabel}</div>
               </div>
-            )}
+            </div>
           </div>
         </header>
 

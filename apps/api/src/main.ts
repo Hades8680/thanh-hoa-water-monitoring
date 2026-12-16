@@ -23,7 +23,9 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('API Giám sát Chất lượng Nước sạch Thanh Hóa')
-    .setDescription('REST API phục vụ Dashboard M1–M6, phân quyền 6 vai trò, QA/QC và tích hợp IoT/Lab')
+    .setDescription(
+      'REST API Hệ thống Giám sát Chất lượng Nước sạch Tỉnh Thanh Hóa — 6 phân hệ giám sát, phân quyền 6 vai trò, QA/QC và tích hợp IoT/Lab',
+    )
     .setVersion('1.0')
     .addBearerAuth()
     .build();

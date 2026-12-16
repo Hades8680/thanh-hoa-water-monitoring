@@ -9,6 +9,15 @@ export enum UserRole {
 
 export type ScreenCode = 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6';
 
+export const SCREEN_LABELS: Record<ScreenCode, string> = {
+  M1: 'Tổng quan toàn tỉnh',
+  M2: 'Xếp hạng đơn vị',
+  M3: 'Bản đồ & Chi tiết trạm',
+  M4: 'Thiết bị & Vận hành',
+  M5: 'Sự cố & Xử lý',
+  M6: 'Báo cáo & Ngoại kiểm',
+};
+
 export interface RoleMeta {
   code: UserRole;
   label: string;
@@ -32,9 +41,9 @@ export interface RoleMeta {
 export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
   [UserRole.CUSTOMER]: {
     code: UserRole.CUSTOMER,
-    label: 'Khách hàng (UBND / Lãnh đạo tỉnh)',
-    shortLabel: 'Khách hàng',
-    scopeDescription: 'Toàn tỉnh · Xem M1–M6 · Không đóng sự cố',
+    label: 'Lãnh đạo UBND tỉnh',
+    shortLabel: 'Lãnh đạo tỉnh',
+    scopeDescription: 'Toàn tỉnh · Xem toàn bộ các phân hệ giám sát · Không đóng sự cố',
     allowedScreens: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
     canAssignIncident: true,
     canClosePhysicoIncident: false,
@@ -53,7 +62,7 @@ export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
     code: UserRole.WATER_AUTHORITY,
     label: 'Cơ quan quản lý cấp nước (Sở Xây dựng)',
     shortLabel: 'CQ Quản lý cấp nước',
-    scopeDescription: 'Toàn tỉnh · Giao việc, đóng sự cố, quản lý tuân thủ',
+    scopeDescription: 'Toàn tỉnh · Quản lý cấp nước, giao việc và xác minh đóng sự cố',
     allowedScreens: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
     canAssignIncident: true,
     canClosePhysicoIncident: true,
@@ -71,7 +80,7 @@ export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
     code: UserRole.HEALTH_AUTHORITY,
     label: 'Cơ quan y tế (CDC / Sở Y tế)',
     shortLabel: 'Cơ quan Y tế',
-    scopeDescription: 'Toàn tỉnh · Nhập ngoại kiểm, đóng sự cố vi sinh',
+    scopeDescription: 'Toàn tỉnh · Nhập ngoại kiểm, xét nghiệm và xử lý sự cố vi sinh',
     allowedScreens: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
     canAssignIncident: true,
     canClosePhysicoIncident: false,
@@ -89,7 +98,7 @@ export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
     code: UserRole.OPERATOR,
     label: 'Đơn vị vận hành hệ thống',
     shortLabel: 'Đơn vị vận hành',
-    scopeDescription: 'Toàn tỉnh · Thiết bị, bảo trì, gắn cờ QA/QC dữ liệu',
+    scopeDescription: 'Toàn tỉnh · Quản trị thiết bị, bảo trì và kiểm soát QA/QC dữ liệu',
     allowedScreens: ['M1', 'M3', 'M4', 'M5'],
     canAssignIncident: false,
     canClosePhysicoIncident: false,
@@ -108,7 +117,7 @@ export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
     code: UserRole.UTILITY,
     label: 'Đơn vị cấp nước',
     shortLabel: 'Đơn vị cấp nước',
-    scopeDescription: 'Chỉ dữ liệu của đơn vị · Giải trình · Không xem M4',
+    scopeDescription: 'Phạm vi đơn vị cấp nước · Theo dõi chất lượng, giải trình và nội kiểm',
     allowedScreens: ['M1', 'M2', 'M3', 'M5', 'M6'],
     canAssignIncident: false,
     canClosePhysicoIncident: false,
@@ -126,7 +135,7 @@ export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
     code: UserRole.AREA_OFFICER,
     label: 'Đơn vị phụ trách địa bàn',
     shortLabel: 'Phụ trách địa bàn',
-    scopeDescription: 'Chỉ địa bàn được gán · Xem M1, M3, M5',
+    scopeDescription: 'Phạm vi địa bàn quản lý · Theo dõi chất lượng, sự cố và phản ánh dân',
     allowedScreens: ['M1', 'M3', 'M5'],
     canAssignIncident: false,
     canClosePhysicoIncident: false,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ScreenCode } from '@water/shared';
+import { SCREEN_LABELS, type ScreenCode } from '@water/shared';
 import { AppLayout } from './components/AppLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DevicesOpsPage } from './pages/DevicesOpsPage';
@@ -44,10 +44,15 @@ function ProtectedRoute({
     return (
       <AppLayout>
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-          <div className="font-bold mb-1">Không có quyền truy cập màn hình {screen}</div>
+          <div className="font-bold mb-1">
+            Không có quyền truy cập phân hệ {SCREEN_LABELS[screen]}
+          </div>
           <div>
-            Vai trò hiện tại (<b>{user.roleMeta.label}</b>) chỉ được phép truy cập các màn hình:{' '}
-            <b>{user.roleMeta.allowedScreens.join(', ')}</b> theo phân quyền PRD mục 2.
+            Tài khoản hiện tại (<b>{user.roleMeta.label}</b>) được cấp quyền truy cập các phân hệ:{' '}
+            <b>
+              {user.roleMeta.allowedScreens.map((sc) => SCREEN_LABELS[sc]).join(', ')}
+            </b>
+            .
           </div>
         </div>
       </AppLayout>

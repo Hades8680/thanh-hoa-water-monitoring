@@ -8,7 +8,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthUser } from '../../common/types/auth-user';
 import { UtilitiesService } from './utilities.service';
 
-@ApiTags('M2 - Utilities Ranking')
+@ApiTags('Utilities Ranking')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(

@@ -19,7 +19,7 @@ export class RolesGuard implements CanActivate {
     const { user } = context.switchToHttp().getRequest<{ user?: AuthUser }>();
     if (!user || !requiredRoles.includes(user.role)) {
       throw new ForbiddenException(
-        'Vai trò hiện tại không có quyền truy cập chức năng hoặc màn hình này theo phân quyền PRD.',
+        'Tài khoản hiện tại không có quyền truy cập phân hệ hoặc chức năng này.',
       );
     }
     return true;

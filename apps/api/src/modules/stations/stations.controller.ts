@@ -8,7 +8,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthUser } from '../../common/types/auth-user';
 import { StationsService } from './stations.service';
 
-@ApiTags('M3 - Stations & Map')
+@ApiTags('Stations & Map')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('stations')

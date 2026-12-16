@@ -15,7 +15,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthUser } from '../../common/types/auth-user';
 import { IncidentsService } from './incidents.service';
 
-@ApiTags('M5 - Incidents & Citizen Complaints')
+@ApiTags('Incidents & Citizen Complaints')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('incidents')

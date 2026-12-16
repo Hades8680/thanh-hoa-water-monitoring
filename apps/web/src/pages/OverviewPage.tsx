@@ -61,7 +61,7 @@ export function OverviewPage() {
   if (error || !data) {
     return (
       <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-        Không tải được dữ liệu tổng quan M1. Vui lòng kiểm tra kết nối máy chủ API.
+        Không tải được dữ liệu tổng quan toàn tỉnh. Vui lòng kiểm tra kết nối máy chủ.
       </div>
     );
   }
@@ -74,7 +74,7 @@ export function OverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            M1 · Tổng quan giám sát chất lượng nước sạch Thanh Hóa
+            Tổng quan giám sát chất lượng nước sạch Thanh Hóa
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
@@ -293,14 +293,14 @@ export function OverviewPage() {
                 Cảnh báo & sự cố đang mở ({openAlerts.length})
               </h2>
               <p className="text-[11px] text-slate-500">
-                Hiển thị vấn đề nghiêm trọng trước · bấm để mở hồ sơ xử lý M5
+                Hiển thị vấn đề nghiêm trọng trước · bấm để mở hồ sơ xử lý sự cố
               </p>
             </div>
             <button
               onClick={() => navigate('/incidents')}
               className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
             >
-              Xem M5 <ArrowRight className="w-3.5 h-3.5" />
+              Xem tất cả sự cố <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -376,14 +376,14 @@ export function OverviewPage() {
                 Bản đồ trạng thái trạm quan trắc tỉnh Thanh Hóa
               </h2>
               <p className="text-[11px] text-slate-500">
-                Bấm trực tiếp vào điểm trạm để mở biểu đồ chi tiết & QA/QC tại M3
+                Bấm trực tiếp vào điểm trạm để xem biểu đồ chi tiết & kiểm soát chất lượng QA/QC
               </p>
             </div>
             <button
               onClick={() => navigate('/stations')}
               className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
             >
-              Mở toàn bản đồ M3 <ArrowRight className="w-3.5 h-3.5" />
+              Mở bản đồ chi tiết <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <ThanhHoaMap
@@ -464,7 +464,7 @@ export function OverviewPage() {
                 onClick={() => navigate('/utilities')}
                 className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
               >
-                Bảng M2 <ArrowRight className="w-3.5 h-3.5" />
+                Xem bảng xếp hạng <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
           </div>

@@ -260,7 +260,8 @@ export class UtilitiesService {
 
     return {
       period: period || '30d',
-      formulaNote: 'Điểm xếp hạng đề xuất (dự thảo): 50% K1 (WQCI) + 20% K4 (MTTR) + 20% K7 (Nghĩa vụ) + 10% K8 (Độ lệch dữ liệu)',
+      formulaNote:
+        'Công thức tính điểm tổng hợp (0–100): 50% K1 (WQCI) + 20% K4 (MTTR) + 20% K7 (Tuân thủ nghĩa vụ) + 10% K8 (Đối chiếu dữ liệu)',
       updatedAt: new Date().toISOString(),
       items: ranked,
     };

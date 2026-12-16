@@ -138,7 +138,7 @@ export function ReportsLabPage() {
       setNote('');
       if (res.incidentCreated) {
         setSubmitBanner(
-          `Đã lưu mẫu ${res.sample.sampleCode} (KHÔNG ĐẠT) → Hệ thống tự động mở sự cố Đỏ ${res.incidentCreated.code} trên M1 & M5!`,
+          `Đã lưu mẫu ${res.sample.sampleCode} (KHÔNG ĐẠT) → Hệ thống tự động mở sự cố Đỏ ${res.incidentCreated.code} trong phân hệ Sự cố & Xử lý.`,
         );
       } else {
         setSubmitBanner(`Đã lưu mẫu ${res.sample.sampleCode} — 10/10 chỉ tiêu nhóm A ĐẠT CHUẨN.`);
@@ -182,6 +182,15 @@ export function ReportsLabPage() {
     },
   });
 
+  const completeFollowUpMut = useMutation({
+    mutationFn: async (id: string) =>
+      (await apiClient.patch(`/reports/follow-ups/${id}/complete`)).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['follow-ups'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+
   const downloadFile = async (url: string, filename: string, kind: 'excel' | 'pdf') => {
     setDownloading(kind);
     try {
@@ -204,7 +213,7 @@ export function ReportsLabPage() {
       <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            M6 · Báo cáo định kỳ, Xét nghiệm ngoại kiểm & Đối chiếu dữ liệu
+            Báo cáo định kỳ, Xét nghiệm ngoại kiểm & Đối chiếu dữ liệu
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Nhập nội kiểm/ngoại kiểm (thủ công, Excel, API), đối chiếu K8, xuất Excel/PDF và tra cứu
@@ -265,9 +274,9 @@ export function ReportsLabPage() {
 
               {!canInputLab ? (
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 text-slate-500">
-                  Vai trò hiện tại chỉ có quyền xem kết quả xét nghiệm. Hãy chuyển sang vai trò{' '}
-                  <b>Cơ quan Y tế</b> (ngoại kiểm) hoặc <b>Đơn vị cấp nước</b> (nội kiểm) để nhập
-                  liệu.
+                  Tài khoản hiện tại có quyền tra cứu kết quả xét nghiệm; chức năng nhập liệu dành
+                  cho <b>Cơ quan Y tế</b> (ngoại kiểm), <b>Cơ quan Quản lý cấp nước</b> và{' '}
+                  <b>Đơn vị cấp nước</b> (nội kiểm).
                 </div>
               ) : (
                 <>
@@ -452,6 +461,12 @@ export function ReportsLabPage() {
       {/* TAB 2: K8 DATA RECONCILIATION */}
       {tab === 'k8' && (
         <div className="space-y-4">
+          <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-xs text-sky-900">
+            <b>Nguyên tắc đối chiếu K8:</b> So sánh dữ liệu tại cùng điểm đo và khung giờ giữa{' '}
+            <b>Trạm IoT độc lập</b>, <b>SCADA tự báo cáo</b> và <b>Ngoại kiểm Y tế</b>. Hệ thống
+            cảnh báo khi độ lệch tuyệt đối vượt quá <b>2 lần sai số kỹ thuật thiết bị</b>.
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4">
               <div className="text-[11px] font-bold uppercase text-slate-500">Tổng cặp đối chiếu (7 ngày)</div>
@@ -627,11 +642,26 @@ export function ReportsLabPage() {
                       <b>{formatShortDate(fu.dueDate)}</b>
                     </div>
                   </div>
-                  <StatusBadge
-                    tone={fu.status === 'COMPLETED' ? 'GREEN' : 'YELLOW'}
-                    label={fu.status === 'COMPLETED' ? 'Hoàn thành' : 'Chờ lấy mẫu'}
-                    size="xs"
-                  />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <StatusBadge
+                      tone={fu.status === 'COMPLETED' ? 'GREEN' : 'YELLOW'}
+                      label={fu.status === 'COMPLETED' ? 'Hoàn thành' : 'Chờ lấy mẫu'}
+                      size="xs"
+                    />
+                    {fu.status !== 'COMPLETED' &&
+                      (user?.role === 'WATER_AUTHORITY' ||
+                        user?.role === 'HEALTH_AUTHORITY' ||
+                        user?.role === 'UTILITY') && (
+                        <button
+                          type="button"
+                          disabled={completeFollowUpMut.isPending}
+                          onClick={() => completeFollowUpMut.mutate(fu.id)}
+                          className="rounded-md border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition"
+                        >
+                          Xác nhận xong
+                        </button>
+                      )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -690,7 +720,7 @@ export function ReportsLabPage() {
 
           <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
             <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-800">
-              Bảng ngưỡng thông số nhóm A (Cấu hình dự thảo PRD 3.1)
+              Bảng ngưỡng quy chuẩn thông số nhóm A
             </div>
             <div className="divide-y divide-slate-100 text-xs">
               {(parameterConfigs ?? []).map((cfg: any) => (
@@ -707,7 +737,7 @@ export function ReportsLabPage() {
                       <div className="font-bold text-sky-800 tabular-nums">
                         {cfg.thresholdDisplay}
                       </div>
-                      <div className="text-[10px] text-amber-700">Dự thảo</div>
+                      <div className="text-[10px] text-slate-500">Nhóm A</div>
                     </div>
                     {user?.roleMeta.canUpdateThresholds && (
                       <button
@@ -752,7 +782,7 @@ export function ReportsLabPage() {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 className="text-sm font-bold text-slate-900">
-                Điều chỉnh ngưỡng dự thảo — {editingParam.name}
+                Điều chỉnh ngưỡng quy chuẩn — {editingParam.name}
               </h3>
               <button
                 type="button"

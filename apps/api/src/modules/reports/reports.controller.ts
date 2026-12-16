@@ -3,6 +3,8 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  Patch,
   Post,
   Query,
   Res,
@@ -21,7 +23,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthUser } from '../../common/types/auth-user';
 import { CreateLabSampleDto, ReportsService } from './reports.service';
 
-@ApiTags('M6 - Reports, Lab & K8 Reconciliation')
+@ApiTags('Reports, Lab & K8 Reconciliation')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(
@@ -75,6 +77,12 @@ export class ReportsController {
   @Get('follow-ups')
   listFollowUps(@CurrentUser() user: AuthUser) {
     return this.reportsService.listFollowUps(user);
+  }
+
+  @Patch('follow-ups/:id/complete')
+  @Roles(UserRole.WATER_AUTHORITY, UserRole.HEALTH_AUTHORITY, UserRole.UTILITY)
+  completeFollowUp(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.reportsService.completeFollowUp(id, user);
   }
 
   @Get('summary')

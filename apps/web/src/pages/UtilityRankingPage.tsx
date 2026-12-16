@@ -69,11 +69,11 @@ export function UtilityRankingPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            M2 · Xếp hạng & theo dõi tuân thủ đơn vị cấp nước
+            Xếp hạng & theo dõi tuân thủ đơn vị cấp nước
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             {data?.formulaNote ||
-              'Công thức dự thảo: 50% K1 (WQCI) + 20% K4 (MTTR) + 20% K7 (Nghĩa vụ) + 10% K8 (Độ lệch dữ liệu)'}
+              'Công thức tính điểm tổng hợp (0–100): 50% K1 (WQCI) + 20% K4 (MTTR) + 20% K7 (Tuân thủ nghĩa vụ) + 10% K8 (Đối chiếu dữ liệu)'}
           </p>
         </div>
 

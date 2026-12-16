@@ -88,7 +88,7 @@ export class AuthService {
   }
 
   async listDemoAccounts() {
-    if (process.env.DEMO_MODE === 'false') {
+    if (process.env.DEMO_MODE !== 'true') {
       return [];
     }
     const users = await this.prisma.user.findMany({
@@ -112,8 +112,8 @@ export class AuthService {
   }
 
   async demoSwitch(roleOrUserId: { role?: UserRole; userId?: string }) {
-    if (process.env.DEMO_MODE === 'false') {
-      throw new ForbiddenException('Chế độ chuyển vai trò demo đang tắt');
+    if (process.env.DEMO_MODE !== 'true') {
+      throw new ForbiddenException('Tính năng chuyển vai trò nhanh đã bị tắt trên môi trường chính thức.');
     }
     const user = await this.prisma.user.findFirst({
       where: roleOrUserId.userId

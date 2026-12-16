@@ -362,7 +362,7 @@ export class IncidentsService {
 
     // PRD Section 2: CUSTOMER cannot close incidents!
     if (user.role === UserRole.CUSTOMER) {
-      throw new ForbiddenException('Vai trò Khách hàng không có quyền đóng sự cố theo PRD.');
+      throw new ForbiddenException('Tài khoản Lãnh đạo tỉnh không có thẩm quyền đóng sự cố.');
     }
     if (
       incident.category === IncidentCategory.MICROBIOLOGY &&
@@ -381,7 +381,7 @@ export class IncidentsService {
     }
 
     if (!payload.closeBasis || payload.closeBasis.trim().length < 5) {
-      throw new BadRequestException('Phải nhập căn cứ xác minh/đóng sự cố theo yêu cầu PRD.');
+      throw new BadRequestException('Bắt buộc nhập căn cứ xác minh/đóng sự cố (tối thiểu 5 ký tự).');
     }
 
     // If verification failed => return to IN_PROGRESS (PRD Sec 5.3)

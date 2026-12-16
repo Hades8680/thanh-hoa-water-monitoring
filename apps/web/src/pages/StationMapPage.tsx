@@ -127,7 +127,7 @@ export function StationMapPage() {
             {title} <span className="text-slate-400 font-normal">({unit})</span>
           </div>
           <div className="text-[11px] text-slate-500">
-            Ngưỡng dự thảo:{' '}
+            Ngưỡng quy chuẩn:{' '}
             <b className="text-slate-700">
               {minLine !== undefined && maxLine !== undefined
                 ? `${minLine}–${maxLine}`
@@ -181,7 +181,7 @@ export function StationMapPage() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div>
           <h1 className="text-lg font-bold text-slate-900">
-            M3 · Bản đồ giám sát & chi tiết trạm quan trắc
+            Bản đồ giám sát & chi tiết trạm quan trắc
           </h1>
           <p className="text-xs text-slate-500">
             Phân lớp nhà máy, vùng phục vụ, trạm IoT · Giá trị đo gốc bất biến, mọi gắn cờ QA/QC
@@ -505,7 +505,9 @@ export function StationMapPage() {
                             {formatDateTime(inc.createdAt)}
                           </div>
                         </div>
-                        <span className="text-xs font-semibold text-sky-600 shrink-0">Mở M5</span>
+                        <span className="text-xs font-semibold text-sky-600 shrink-0">
+                          Xem sự cố
+                        </span>
                       </button>
                     ))
                   )}
