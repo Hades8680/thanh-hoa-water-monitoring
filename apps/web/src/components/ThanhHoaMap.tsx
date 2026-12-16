@@ -90,11 +90,19 @@ export function ThanhHoaMap({
       scrollWheelZoom: true,
     });
 
-    const cartoVoyager = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    const vietnamStreet = L.tileLayer(
+      'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi',
       {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
+        attribution: '&copy; Google Maps',
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 20,
+      },
+    );
+
+    const esriStreet = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri',
         maxZoom: 19,
       },
     );
@@ -107,12 +115,13 @@ export function ThanhHoaMap({
       },
     );
 
-    cartoVoyager.addTo(map);
+    vietnamStreet.addTo(map);
     L.control
       .layers(
         {
-          'Bản đồ hành chính': cartoVoyager,
-          'Ảnh vệ tinh': esriSatellite,
+          'Bản đồ Tiếng Việt': vietnamStreet,
+          'Bản đồ hành chính (Esri)': esriStreet,
+          'Ảnh vệ tinh (Esri)': esriSatellite,
         },
         undefined,
         { position: 'topright' },
