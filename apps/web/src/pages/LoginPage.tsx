@@ -40,10 +40,9 @@ export function LoginPage() {
 
   return (
     <div
-      className="relative min-h-screen bg-[#071a2f] bg-cover bg-center bg-no-repeat flex items-center justify-center p-4"
-      style={{ backgroundImage: "url('/login-bg.jpg')" }}
+      className="relative min-h-screen bg-[#071628] bg-cover bg-center bg-no-repeat flex items-center justify-center p-4"
+      style={{ backgroundImage: "url('/login-bg.svg')" }}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[#071a2f]/30" />
       <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden shadow-2xl border border-sky-200/20 bg-white/95 backdrop-blur-md">
         {/* Left: Official System Identity & Highlights */}
         <div className="lg:col-span-6 bg-[#0b2239]/85 backdrop-blur-md p-8 sm:p-10 text-white flex flex-col justify-between">

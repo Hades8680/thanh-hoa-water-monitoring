@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Deep maritime navy background with top-center spotlight -->
+    <radialGradient id="bgGlow" cx="48%" cy="16%" r="74%" fx="48%" fy="12%">
+      <stop offset="0%" stop-color="#1f5382" />
+      <stop offset="35%" stop-color="#13385c" />
+      <stop offset="72%" stop-color="#0b223a" />
+      <stop offset="100%" stop-color="#071526" />
+    </radialGradient>
+
+    <!-- Soft glow filter for main contour & pin nodes -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Crisp 160x160 blueprint grid -->
+    <pattern id="grid" width="160" height="160" patternUnits="userSpaceOnUse">
+      <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#60a5fa" stroke-opacity="0.14" stroke-width="1" />
+    </pattern>
+
+    <!-- Single Seigaiha water scale (radius 48) -->
+    <g id="scale">
+      <circle cx="0" cy="0" r="47.5" fill="#0b2138" fill-opacity="0.92" />
+      <g fill="none" stroke="#60a5fa" stroke-opacity="0.34" stroke-width="1.35">
+        <circle cx="0" cy="0" r="46" />
+        <circle cx="0" cy="0" r="37" />
+        <circle cx="0" cy="0" r="28" />
+        <circle cx="0" cy="0" r="19" />
+        <circle cx="0" cy="0" r="10" />
+      </g>
+    </g>
+
+    <!-- Mathematically seamless Seigaiha tiling (96x48, strictly top-to-bottom paint order) -->
+    <pattern id="waves" width="96" height="48" patternUnits="userSpaceOnUse">
+      <use href="#scale" x="48" y="-24" />
+      <use href="#scale" x="0" y="0" />
+      <use href="#scale" x="96" y="0" />
+      <use href="#scale" x="48" y="24" />
+      <use href="#scale" x="0" y="48" />
+      <use href="#scale" x="96" y="48" />
+      <use href="#scale" x="48" y="72" />
+    </pattern>
+
+    <!-- Organic radial masks for top-left & bottom-right wave patches -->
+    <radialGradient id="tlFade" cx="9%" cy="13%" r="23%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="58%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <mask id="tlWaveMask">
+      <rect width="1920" height="1080" fill="url(#tlFade)" />
+    </mask>
+
+    <radialGradient id="brFade" cx="90%" cy="94%" r="26%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.78" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <mask id="brWaveMask">
+      <rect width="1920" height="1080" fill="url(#brFade)" />
+    </mask>
+
+    <!-- Crisp dot matrix pattern -->
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2.3" fill="#7dd3fc" fill-opacity="0.52" />
+    </pattern>
+  </defs>
+
+  <!-- Base radial navy gradient -->
+  <rect width="1920" height="1080" fill="url(#bgGlow)" />
+
+  <!-- Subtle concentric ripple rings in center -->
+  <g fill="none" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1.5">
+    <circle cx="950" cy="450" r="250" />
+    <circle cx="950" cy="450" r="410" />
+    <circle cx="950" cy="450" r="580" />
+  </g>
+
+  <!-- Seigaiha Water Wave Motifs (Top-Left & Bottom-Right) -->
+  <rect width="1920" height="1080" fill="url(#waves)" mask="url(#tlWaveMask)" />
+  <rect width="1920" height="1080" fill="url(#waves)" mask="url(#brWaveMask)" />
+
+  <!-- Blueprint Grid (drawn above waves so grid lines stay razor sharp) -->
+  <rect width="1920" height="1080" fill="url(#grid)" />
+
+  <!-- Topographic Water Contour Curves: Bottom-Left -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Outer fine contours -->
+    <path d="M 10 275 C 115 330, 175 435, 240 520 C 310 610, 345 715, 480 785 C 600 845, 705 875, 835 1110" stroke="#7dd3fc" stroke-opacity="0.18" stroke-width="1.2" />
+    <path d="M -25 320 C 80 375, 138 475, 200 560 C 268 650, 305 755, 435 825 C 555 888, 655 920, 770 1110" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.4" />
+    <!-- Main bold glowing river contour -->
+    <path d="M -45 375 C 60 432, 118 525, 180 612 C 245 702, 265 805, 390 875 C 505 938, 600 965, 700 1110" stroke="#53a8e8" stroke-opacity="0.52" stroke-width="3.6" filter="url(#softGlow)" />
+    <!-- Inner parallel contours -->
+    <path d="M -45 430 C 48 492, 102 582, 158 670 C 218 762, 240 865, 355 935 C 460 998, 540 1022, 625 1110" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5" />
+    <path d="M -45 492 C 40 558, 92 645, 145 735 C 200 828, 222 925, 325 995 C 415 1055, 480 1078, 550 1110" stroke="#38bdf8" stroke-opacity="0.23" stroke-width="1.35" />
+    <path d="M -45 560 C 32 628, 82 718, 132 808 C 182 898, 205 985, 290 1052 C 350 1098, 400 1108, 465 1115" stroke="#38bdf8" stroke-opacity="0.19" stroke-width="1.25" />
+    <path d="M -45 640 C 24 708, 70 795, 115 885 C 158 970, 182 1038, 250 1115" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.15" />
+    <path d="M -45 730 C 18 795, 58 878, 96 962 C 132 1038, 155 1082, 190 1115" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1.1" />
+    <!-- Topographic micro elevation loop -->
+    <ellipse cx="545" cy="895" rx="16" ry="30" transform="rotate(-24 545 895)" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="1.2" />
+  </g>
+
+  <!-- Topographic Water Contour Curves: Top-Right -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Outer fine contours -->
+    <path d="M 1110 -30 C 1205 95, 1345 162, 1465 252 C 1570 330, 1525 468, 1635 572 C 1725 658, 1815 708, 1955 825" stroke="#7dd3fc" stroke-opacity="0.16" stroke-width="1.2" />
+    <path d="M 1215 -30 C 1305 88, 1435 152, 1548 242 C 1648 320, 1605 452, 1708 552 C 1790 632, 1865 678, 1955 775" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.4" />
+    <!-- Main bold glowing river contour -->
+    <path d="M 1320 -30 C 1405 82, 1522 142, 1632 232 C 1728 312, 1678 442, 1775 540 C 1842 608, 1898 648, 1955 720" stroke="#53a8e8" stroke-opacity="0.52" stroke-width="3.6" filter="url(#softGlow)" />
+    <!-- Inner parallel contours -->
+    <path d="M 1400 -30 C 1480 76, 1590 134, 1692 222 C 1782 300, 1742 425, 1830 515 C 1882 570, 1922 608, 1955 658" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5" />
+    <path d="M 1485 -30 C 1560 70, 1660 126, 1752 212 C 1832 286, 1805 402, 1882 484 C 1915 520, 1938 550, 1955 588" stroke="#38bdf8" stroke-opacity="0.23" stroke-width="1.35" />
+    <path d="M 1575 -30 C 1645 64, 1735 118, 1818 198 C 1882 262, 1875 362, 1935 435 C 1945 448, 1952 465, 1958 485" stroke="#38bdf8" stroke-opacity="0.19" stroke-width="1.25" />
+    <path d="M 1675 -30 C 1738 56, 1815 106, 1885 180 C 1922 220, 1940 272, 1958 330" stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1.15" />
+    <path d="M 1780 -30 C 1832 45, 1892 92, 1958 165" stroke="#38bdf8" stroke-opacity="0.13" stroke-width="1.1" />
+  </g>
+
+  <!-- Technical Dot Matrix Clusters -->
+  <rect x="155" y="315" width="200" height="100" fill="url(#dots)" />
+  <rect x="355" y="675" width="120" height="100" fill="url(#dots)" />
+  <rect x="1415" y="295" width="160" height="100" fill="url(#dots)" />
+  <rect x="1605" y="675" width="140" height="80" fill="url(#dots)" opacity="0.65" />
+
+  <!-- Vertical Technical Pin Lines & Crisp Target Nodes -->
+  <g stroke="#7dd3fc" stroke-opacity="0.48" stroke-width="1.4">
+    <!-- Top-left drop pin -->
+    <line x1="392" y1="0" x2="392" y2="383" />
+    <circle cx="392" cy="394" r="10.5" fill="#0b223a" stroke="#7dd3fc" stroke-opacity="0.75" stroke-width="1.8" />
+    <circle cx="392" cy="394" r="4.2" fill="#7dd3fc" fill-opacity="0.92" stroke="none" />
+
+    <!-- Mid-left contour target node -->
+    <circle cx="240" cy="508" r="10.5" fill="#0b223a" stroke="#7dd3fc" stroke-opacity="0.75" stroke-width="1.8" />
+    <circle cx="240" cy="508" r="4.2" fill="#7dd3fc" fill-opacity="0.92" stroke="none" />
+
+    <!-- Bottom-right upward pin -->
+    <line x1="1528" y1="712" x2="1528" y2="1080" />
+    <circle cx="1528" cy="701" r="9.5" fill="#0b223a" stroke="#7dd3fc" stroke-opacity="0.72" stroke-width="1.7" />
+  </g>
+</svg>
