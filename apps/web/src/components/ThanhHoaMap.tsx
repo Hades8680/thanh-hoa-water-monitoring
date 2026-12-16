@@ -90,10 +90,34 @@ export function ThanhHoaMap({
       scrollWheelZoom: true,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 18,
-    }).addTo(map);
+    const cartoVoyager = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19,
+      },
+    );
+
+    const esriSatellite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
+      },
+    );
+
+    cartoVoyager.addTo(map);
+    L.control
+      .layers(
+        {
+          'Bản đồ hành chính': cartoVoyager,
+          'Ảnh vệ tinh': esriSatellite,
+        },
+        undefined,
+        { position: 'topright' },
+      )
+      .addTo(map);
 
     layersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
