@@ -1,7 +1,7 @@
 # Unified single-container Docker image for free PaaS hosting (Render.com / Koyeb / Railway)
 # Serves both React SPA (/) and NestJS API (/api, /api/docs) on $PORT
 FROM node:22-alpine AS base
-RUN apk add --no-cache openssl font-dejavu
+RUN apk add --no-cache openssl ca-certificates font-dejavu && update-ca-certificates
 RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 WORKDIR /app
 
@@ -24,6 +24,8 @@ RUN pnpm --filter @water/api db:generate
 RUN pnpm --filter @water/api build
 RUN pnpm --filter @water/web build
 
+COPY docker/render-entrypoint.mjs ./docker/render-entrypoint.mjs
+
 ENV NODE_ENV=production
 ENV SERVE_STATIC_WEB=true
 ENV PORT=10000
@@ -31,4 +33,4 @@ ENV NODE_OPTIONS="--max-old-space-size=384"
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "pnpm --filter @water/api exec prisma db push --skip-generate && pnpm --filter @water/api db:seed && node apps/api/dist/main.js"]
+CMD ["node", "docker/render-entrypoint.mjs"]
