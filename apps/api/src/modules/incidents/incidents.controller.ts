@@ -29,12 +29,16 @@ export class IncidentsController {
     @Query('workflowStatus') workflowStatus?: IncidentWorkflowStatus,
     @Query('category') category?: IncidentCategory,
     @Query('search') search?: string,
+    @Query('assignedRole') assignedRole?: string,
+    @Query('assignedOnly') assignedOnly?: string,
   ) {
     return this.incidentsService.listIncidents(user, {
       severity,
       workflowStatus,
       category,
       search,
+      assignedRole,
+      assignedOnly: assignedOnly === 'true',
     });
   }
 

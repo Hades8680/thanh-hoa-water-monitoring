@@ -60,8 +60,14 @@ export class DashboardService {
           utility: { select: { id: true, code: true, name: true } },
           area: { select: { id: true, code: true, name: true } },
           assignedToUser: { select: { id: true, fullName: true, role: true } },
+          events: {
+            where: { action: { startsWith: 'Giao việc' } },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            include: { actor: { select: { id: true, fullName: true, role: true } } },
+          },
         },
-        orderBy: [{ severity: 'asc' }, { createdAt: 'desc' }], // RED before YELLOW alphabetically ('RED' < 'YELLOW')
+        orderBy: [{ severity: 'asc' }, { updatedAt: 'desc' }], // RED before YELLOW alphabetically ('RED' < 'YELLOW')
       }),
       this.prisma.citizenComplaint.findMany({
         where: complaintWhere,
@@ -282,6 +288,28 @@ export class DashboardService {
       .map((s) => s.lastReceivedAt?.getTime() ?? 0)
       .reduce((a, b) => Math.max(a, b), 0);
 
+    const enrichedOpenAlerts = openIncidents.map((inc) => {
+      const latestAssignEv = inc.events[0] ?? null;
+      const isAssignedToMe =
+        inc.assignedToUserId === user.id || inc.assignedToRole === user.role;
+      const { events: _events, ...rest } = inc;
+      return {
+        ...rest,
+        isAssignedToMe,
+        latestAssignment: latestAssignEv
+          ? {
+              assignedByName: latestAssignEv.actor?.fullName || 'Hệ thống tự động',
+              assignedByRole: latestAssignEv.actor?.role || 'SYSTEM',
+              assignedAt: latestAssignEv.createdAt,
+              action: latestAssignEv.action,
+              directiveNote: latestAssignEv.note,
+            }
+          : null,
+      };
+    });
+
+    const myAssignedTasks = enrichedOpenAlerts.filter((i) => i.isAssignedToMe);
+
     return {
       period: period || '30d',
       updatedAt: new Date().toISOString(),
@@ -355,7 +383,8 @@ export class DashboardService {
         },
       },
       mapStations,
-      openAlerts: openIncidents.slice(0, 8),
+      myAssignedTasks,
+      openAlerts: enrichedOpenAlerts.slice(0, 8),
       trend30Days,
       bottom5Utilities,
     };

@@ -6,6 +6,7 @@ import {
   Bell,
   CalendarCheck,
   CheckCircle2,
+  ClipboardList,
   Clock,
   MessageSquareWarning,
   Plus,
@@ -30,6 +31,7 @@ import {
   ROLE_SHORT_LABELS,
   SAMPLE_TYPE_LABELS,
   formatSlaCountdown,
+  getDefaultRoleTaskGuide,
   getNowLocalInput,
   getParameterLabel,
 } from '../utils/labels';
@@ -134,6 +136,8 @@ export function IncidentsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(searchParams.get('id'));
   const [severityFilter, setSeverityFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [assignedRoleFilter, setAssignedRoleFilter] = useState('');
+  const [assignedOnly, setAssignedOnly] = useState(searchParams.get('assignedOnly') === 'true');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Action form states
@@ -176,13 +180,15 @@ export function IncidentsPage() {
   };
 
   const { data: listData, isLoading } = useQuery({
-    queryKey: ['incidents-list', severityFilter, statusFilter, searchQuery],
+    queryKey: ['incidents-list', severityFilter, statusFilter, assignedRoleFilter, assignedOnly, searchQuery],
     queryFn: async () =>
       (
         await apiClient.get('/incidents', {
           params: {
             severity: severityFilter || undefined,
             workflowStatus: statusFilter || undefined,
+            assignedRole: assignedRoleFilter || undefined,
+            assignedOnly: assignedOnly ? 'true' : undefined,
             search: searchQuery.trim() || undefined,
           },
         })
@@ -374,6 +380,48 @@ export function IncidentsPage() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
           {/* Left: Incident List */}
           <div ref={listRef} className="scroll-mt-16 xl:col-span-5 space-y-3">
+            {/* Quick Task Filter Chips: All vs Assigned to My Unit */}
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setAssignedOnly(false)}
+                className={`rounded-xl border px-3 py-2 font-bold transition flex items-center justify-between gap-1 ${
+                  !assignedOnly
+                    ? 'border-sky-500 bg-sky-50 text-sky-800 shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <span className="truncate">Tất cả sự cố</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-white/80 text-[11px] tabular-nums">
+                  {listData?.counts?.total ?? 0}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAssignedOnly(true);
+                  setAssignedRoleFilter('');
+                }}
+                className={`rounded-xl border px-3 py-2 font-bold transition flex items-center justify-between gap-1 ${
+                  assignedOnly
+                    ? 'border-sky-600 bg-sky-600 text-white shadow-xs'
+                    : 'border-sky-200 bg-sky-50/50 text-sky-800 hover:bg-sky-50'
+                }`}
+              >
+                <span className="inline-flex items-center gap-1 truncate">
+                  <ClipboardList className="w-3.5 h-3.5 shrink-0" />
+                  Giao cho bạn
+                </span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${
+                    assignedOnly ? 'bg-white/20 text-white' : 'bg-sky-600 text-white'
+                  }`}
+                >
+                  {listData?.counts?.assignedToMe ?? 0}
+                </span>
+              </button>
+            </div>
+
             <div className="space-y-2 bg-white p-3 rounded-xl border border-slate-200 text-xs">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -408,6 +456,20 @@ export function IncidentsPage() {
                   ))}
                 </select>
               </div>
+              {!assignedOnly && (
+                <select
+                  value={assignedRoleFilter}
+                  onChange={(e) => setAssignedRoleFilter(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 sm:py-1.5 bg-white"
+                >
+                  <option value="">Lọc theo đơn vị được giao: Tất cả</option>
+                  <option value="UTILITY">Đơn vị cấp nước</option>
+                  <option value="OPERATOR">Đơn vị vận hành</option>
+                  <option value="HEALTH_AUTHORITY">Cơ quan Y tế (CDC)</option>
+                  <option value="WATER_AUTHORITY">CQ Quản lý cấp nước (Sở XD)</option>
+                  <option value="UNASSIGNED">Chưa phân công</option>
+                </select>
+              )}
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white shadow-xs divide-y divide-slate-100 max-h-[380px] xl:max-h-[700px] overflow-y-auto">
@@ -461,6 +523,38 @@ export function IncidentsPage() {
                         <span className="text-[10px] font-bold text-rose-600 shrink-0">
                           {ESCALATION_LABELS[inc.escalationLevel as EscalationLevel]}
                         </span>
+                      )}
+                    </div>
+
+                    {/* Clear Assignee & Directive Badge on List Card */}
+                    <div className="mt-2 pt-1.5 border-t border-slate-100 space-y-1">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                            inc.isAssignedToMe
+                              ? 'bg-sky-600 text-white'
+                              : inc.assignedToRole
+                                ? 'bg-slate-100 text-slate-700'
+                                : 'bg-amber-50 text-amber-800 border border-amber-200'
+                          }`}
+                        >
+                          <UserCheck className="w-3 h-3 shrink-0" />
+                          {inc.isAssignedToMe ? 'Giao cho bạn: ' : 'Phụ trách: '}
+                          {inc.assignedToUser?.fullName ||
+                            (inc.assignedToRole
+                              ? ROLE_SHORT_LABELS[inc.assignedToRole]
+                              : 'Chưa giao việc')}
+                        </span>
+                        {inc.assignedToUser && inc.assignedToRole && (
+                          <span className="text-[10px] text-slate-400">
+                            {ROLE_SHORT_LABELS[inc.assignedToRole] || inc.assignedToRole}
+                          </span>
+                        )}
+                      </div>
+                      {inc.latestAssignment?.directiveNote && (
+                        <div className="text-[11px] text-sky-900 bg-sky-50/70 rounded px-2 py-1 line-clamp-1">
+                          <b>Chỉ đạo:</b> {inc.latestAssignment.directiveNote}
+                        </div>
                       )}
                     </div>
                   </button>
@@ -540,6 +634,82 @@ export function IncidentsPage() {
                         </div>
                       );
                     })}
+                  </div>
+
+                  {/* Prominent Assigned Task Brief Card */}
+                  <div
+                    className={`rounded-xl border p-3.5 text-xs space-y-2 ${
+                      detail.isAssignedToMe
+                        ? 'border-sky-300 bg-sky-50/80'
+                        : detail.assignedToRole
+                          ? 'border-indigo-200 bg-indigo-50/40'
+                          : 'border-amber-200 bg-amber-50/50'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 font-bold text-slate-900">
+                        <ClipboardList
+                          className={`w-4 h-4 shrink-0 ${
+                            detail.isAssignedToMe ? 'text-sky-600' : 'text-indigo-600'
+                          }`}
+                        />
+                        <span>Nhiệm vụ đang được giao xử lý</span>
+                        {detail.isAssignedToMe && (
+                          <span className="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold">
+                            Đơn vị bạn phụ trách
+                          </span>
+                        )}
+                      </div>
+                      {detail.latestAssignment && (
+                        <span className="text-[11px] text-slate-500 tabular-nums">
+                          Giao lúc <b>{formatDateTime(detail.latestAssignment.assignedAt)}</b>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="rounded-lg bg-white/90 border border-slate-200/80 px-3 py-2">
+                        <div className="text-[10px] font-semibold uppercase text-slate-400">
+                          Đơn vị / Cá nhân nhận việc
+                        </div>
+                        <div className="font-bold text-slate-900 mt-0.5">
+                          {detail.assignedToUser?.fullName ||
+                            (detail.assignedToRole
+                              ? ROLE_SHORT_LABELS[detail.assignedToRole]
+                              : 'Chưa phân công đơn vị xử lý')}
+                        </div>
+                        {detail.assignedToRole && (
+                          <div className="text-[11px] text-sky-700 font-medium">
+                            {ROLE_SHORT_LABELS[detail.assignedToRole] || detail.assignedToRole}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="rounded-lg bg-white/90 border border-slate-200/80 px-3 py-2">
+                        <div className="text-[10px] font-semibold uppercase text-slate-400">
+                          Người giao / Chỉ đạo gần nhất
+                        </div>
+                        <div className="font-bold text-slate-900 mt-0.5">
+                          {detail.latestAssignment?.assignedByName || 'Phân công tự động theo quy trình'}
+                        </div>
+                        {detail.latestAssignment?.assignedByRole && (
+                          <div className="text-[11px] text-slate-500">
+                            {ROLE_SHORT_LABELS[detail.latestAssignment.assignedByRole] ||
+                              detail.latestAssignment.assignedByRole}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg bg-white border border-sky-200/70 px-3 py-2 text-slate-800 leading-relaxed">
+                      <span className="font-bold text-sky-900">
+                        {detail.latestAssignment?.directiveNote
+                          ? 'Yêu cầu chỉ đạo cụ thể: '
+                          : 'Nhiệm vụ cần thực hiện: '}
+                      </span>
+                      {detail.latestAssignment?.directiveNote ||
+                        getDefaultRoleTaskGuide(detail.assignedToRole, detail.category)}
+                    </div>
                   </div>
 
                   <div className="text-xs font-semibold text-slate-700 flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -710,10 +880,10 @@ export function IncidentsPage() {
                             <option value="WATER_AUTHORITY">CQ Quản lý cấp nước</option>
                           </select>
                           <input
-                            placeholder="Nội dung chỉ đạo / nhắc việc..."
+                            placeholder="Nhập yêu cầu cụ thể cho đơn vị xử lý (VD: Kiểm tra đầu đo, báo cáo trước 18h)..."
                             value={assignNote}
                             onChange={(e) => setAssignNote(e.target.value)}
-                            className="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5"
+                            className="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 sm:py-1.5"
                           />
                         </div>
                         <button

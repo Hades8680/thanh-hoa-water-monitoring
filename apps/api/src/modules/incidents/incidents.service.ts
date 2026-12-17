@@ -37,6 +37,8 @@ export class IncidentsService {
       workflowStatus?: IncidentWorkflowStatus;
       category?: IncidentCategory;
       search?: string;
+      assignedRole?: string;
+      assignedOnly?: boolean;
     },
   ) {
     const scope = buildIncidentScope(user);
@@ -46,6 +48,11 @@ export class IncidentsService {
         ...(filters.severity ? { severity: filters.severity } : {}),
         ...(filters.workflowStatus ? { workflowStatus: filters.workflowStatus } : {}),
         ...(filters.category ? { category: filters.category } : {}),
+        ...(filters.assignedRole === 'UNASSIGNED'
+          ? { assignedToRole: null }
+          : filters.assignedRole
+            ? { assignedToRole: filters.assignedRole as UserRole }
+            : {}),
         ...(filters.search
           ? {
               OR: [
@@ -64,26 +71,58 @@ export class IncidentsService {
         assignedToUser: { select: { id: true, fullName: true, role: true } },
         closedBy: { select: { id: true, fullName: true, role: true } },
         followUps: true,
+        events: {
+          where: { action: { startsWith: 'Giao việc' } },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          include: { actor: { select: { id: true, fullName: true, role: true } } },
+        },
       },
       orderBy: [{ workflowStatus: 'asc' }, { severity: 'asc' }, { updatedAt: 'desc' }],
     });
 
+    const enriched = incidents.map((inc) => {
+      const latestAssignEv = inc.events[0] ?? null;
+      const isAssignedToMe =
+        inc.workflowStatus !== IncidentWorkflowStatus.CLOSED &&
+        (inc.assignedToUserId === user.id || inc.assignedToRole === user.role);
+      const { events: _events, ...rest } = inc;
+      return {
+        ...rest,
+        isAssignedToMe,
+        latestAssignment: latestAssignEv
+          ? {
+              assignedByName: latestAssignEv.actor?.fullName || 'Hệ thống tự động',
+              assignedByRole: latestAssignEv.actor?.role || 'SYSTEM',
+              assignedAt: latestAssignEv.createdAt,
+              action: latestAssignEv.action,
+              directiveNote: latestAssignEv.note,
+            }
+          : null,
+      };
+    });
+
+    const visibleItems = filters.assignedOnly
+      ? enriched.filter((i) => i.isAssignedToMe)
+      : enriched;
+
     return {
       updatedAt: new Date().toISOString(),
       counts: {
-        total: incidents.length,
-        open: incidents.filter((i) => i.workflowStatus !== IncidentWorkflowStatus.CLOSED).length,
-        redOpen: incidents.filter(
+        total: enriched.length,
+        open: enriched.filter((i) => i.workflowStatus !== IncidentWorkflowStatus.CLOSED).length,
+        redOpen: enriched.filter(
           (i) =>
             i.severity === IncidentSeverity.RED &&
             i.workflowStatus !== IncidentWorkflowStatus.CLOSED,
         ).length,
-        pendingVerification: incidents.filter(
+        pendingVerification: enriched.filter(
           (i) => i.workflowStatus === IncidentWorkflowStatus.PENDING_VERIFICATION,
         ).length,
-        closed: incidents.filter((i) => i.workflowStatus === IncidentWorkflowStatus.CLOSED).length,
+        closed: enriched.filter((i) => i.workflowStatus === IncidentWorkflowStatus.CLOSED).length,
+        assignedToMe: enriched.filter((i) => i.isAssignedToMe).length,
       },
-      items: incidents,
+      items: visibleItems,
     };
   }
 
@@ -202,8 +241,25 @@ export class IncidentsService {
       });
     }
 
+    const latestAssignEv = [...incident.events]
+      .reverse()
+      .find((ev) => ev.action.startsWith('Giao việc'));
+    const isAssignedToMe =
+      incident.workflowStatus !== IncidentWorkflowStatus.CLOSED &&
+      (incident.assignedToUserId === user.id || incident.assignedToRole === user.role);
+
     return {
       ...incident,
+      isAssignedToMe,
+      latestAssignment: latestAssignEv
+        ? {
+            assignedByName: latestAssignEv.actor?.fullName || 'Hệ thống tự động',
+            assignedByRole: latestAssignEv.actor?.role || 'SYSTEM',
+            assignedAt: latestAssignEv.createdAt,
+            action: latestAssignEv.action,
+            directiveNote: latestAssignEv.note,
+          }
+        : null,
       stabilityCheck,
       triggerLabSample,
     };

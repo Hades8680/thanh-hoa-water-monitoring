@@ -5,6 +5,7 @@ import {
   Activity,
   AlertOctagon,
   ArrowRight,
+  ClipboardList,
   Clock,
   Cpu,
   MessageSquareWarning,
@@ -33,7 +34,11 @@ import { apiClient, formatDateTime, formatNumber } from '../api/client';
 import { QualityTrafficBadge, StatusBadge } from '../components/StatusBadge';
 import { ThanhHoaMap } from '../components/ThanhHoaMap';
 import { useAuth } from '../context/AuthContext';
-import { ROLE_SHORT_LABELS } from '../utils/labels';
+import {
+  ROLE_SHORT_LABELS,
+  formatSlaCountdown,
+  getDefaultRoleTaskGuide,
+} from '../utils/labels';
 
 export function OverviewPage() {
   const [period, setPeriod] = useState<'24h' | '7d' | '30d' | 'quarter'>('30d');
@@ -67,7 +72,7 @@ export function OverviewPage() {
     );
   }
 
-  const { kpis, mapStations, openAlerts, trend30Days, bottom5Utilities } = data;
+  const { kpis, mapStations, myAssignedTasks = [], openAlerts, trend30Days, bottom5Utilities } = data;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -288,6 +293,92 @@ export function OverviewPage() {
         </button>
       </div>
 
+      {/* Highlighted Assigned Tasks for Current User / Unit */}
+      {myAssignedTasks.length > 0 && (
+        <div className="rounded-xl border border-sky-300 bg-gradient-to-br from-sky-50 via-white to-white shadow-xs overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-3 bg-sky-600 text-white">
+            <div className="flex items-center gap-2 min-w-0">
+              <ClipboardList className="w-4 h-4 shrink-0" />
+              <h2 className="text-xs sm:text-sm font-bold truncate">
+                Nhiệm vụ đang giao cho đơn vị bạn ({myAssignedTasks.length} việc cần xử lý)
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/incidents?assignedOnly=true')}
+              className="text-xs font-semibold text-sky-100 hover:text-white inline-flex items-center gap-1 shrink-0"
+            >
+              Mở danh sách việc của tôi <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="divide-y divide-sky-100">
+            {myAssignedTasks.slice(0, 4).map((task: any) => {
+              const sla = formatSlaCountdown(task.slaDeadlineAt);
+              const directive =
+                task.latestAssignment?.directiveNote ||
+                getDefaultRoleTaskGuide(task.assignedToRole, task.category);
+              return (
+                <div
+                  key={task.id}
+                  className="px-3.5 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-sky-50/40 transition"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <StatusBadge
+                        tone={task.severity === 'RED' ? 'RED' : 'YELLOW'}
+                        label={task.severity === 'RED' ? 'Mức Đỏ' : 'Mức Vàng'}
+                        size="xs"
+                      />
+                      <span className="text-xs font-bold text-slate-900">{task.code}</span>
+                      <StatusBadge
+                        tone="INFO"
+                        label={WORKFLOW_STATUS_LABELS[task.workflowStatus as IncidentWorkflowStatus]}
+                        size="xs"
+                        icon="none"
+                      />
+                      {sla && (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            sla.isOverdue
+                              ? 'bg-rose-100 text-rose-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          <Clock className="w-3 h-3" /> {sla.text}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-xs font-semibold text-slate-800 line-clamp-1">
+                      {task.triggerSummary}
+                    </div>
+
+                    <div className="rounded-lg bg-sky-50/80 border border-sky-200/70 px-2.5 py-1.5 text-[11px] text-sky-950">
+                      <span className="font-bold text-sky-800">Nhiệm vụ:</span> {directive}
+                      {task.latestAssignment && (
+                        <span className="block sm:inline sm:ml-2 text-[10px] text-slate-500 tabular-nums">
+                          (Giao bởi <b>{task.latestAssignment.assignedByName}</b> lúc{' '}
+                          {formatDateTime(task.latestAssignment.assignedAt)})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/incidents?id=${task.id}`)}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 text-xs font-semibold shrink-0 shadow-xs transition"
+                  >
+                    Xử lý ngay <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Row 2: Issues First (Open Alerts) + Map Overview */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6">
         {/* Open Alerts Panel */}
@@ -360,16 +451,23 @@ export function OverviewPage() {
                         : CATEGORY_LABELS[inc.category as IncidentCategory]}
                     </span>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500">
-                    Phụ trách:{' '}
-                    <b className="text-slate-700">
-                      {inc.assignedToUser?.fullName ||
-                        (inc.assignedToRole ? ROLE_SHORT_LABELS[inc.assignedToRole] : 'Chưa phân công')}
-                    </b>
-                    {inc.assignedToUser && inc.assignedToRole && (
-                      <span className="text-slate-400">
-                        {' '}
-                        ({ROLE_SHORT_LABELS[inc.assignedToRole] || inc.assignedToRole})
+                  <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500">
+                    <div>
+                      Phụ trách:{' '}
+                      <b className={inc.isAssignedToMe ? 'text-sky-700' : 'text-slate-700'}>
+                        {inc.assignedToUser?.fullName ||
+                          (inc.assignedToRole ? ROLE_SHORT_LABELS[inc.assignedToRole] : 'Chưa phân công')}
+                      </b>
+                      {inc.assignedToUser && inc.assignedToRole && (
+                        <span className="text-slate-400">
+                          {' '}
+                          ({ROLE_SHORT_LABELS[inc.assignedToRole] || inc.assignedToRole})
+                        </span>
+                      )}
+                    </div>
+                    {inc.isAssignedToMe && (
+                      <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">
+                        Giao cho bạn
                       </span>
                     )}
                   </div>

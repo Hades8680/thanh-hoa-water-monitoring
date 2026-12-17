@@ -82,3 +82,22 @@ export function getNowLocalInput(): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+export function getDefaultRoleTaskGuide(role?: string | null, category?: string | null): string {
+  switch (role) {
+    case 'HEALTH_AUTHORITY':
+      return category === 'MICROBIOLOGY'
+        ? 'Lấy mẫu ngoại kiểm/tái kiểm vi sinh, xác minh kết quả đạt chuẩn và đóng sự cố.'
+        : 'Phối hợp đánh giá nguy cơ vệ sinh nguồn nước, kiểm tra mẫu xét nghiệm và xác minh kết quả.';
+    case 'WATER_AUTHORITY':
+      return 'Đôn đốc đơn vị cấp nước khắc phục, kiểm tra ổn định thông số ≥ 6 giờ và xác minh đóng sự cố.';
+    case 'OPERATOR':
+      return 'Kiểm tra thiết bị quan trắc/kết nối tại hiện trường, lập ticket bảo trì và phục hồi truyền dữ liệu.';
+    case 'UTILITY':
+      return 'Kiểm tra nguyên nhân tại nhà máy/mạng lưới, triển khai khắc phục, gửi giải trình và chuyển Chờ xác minh.';
+    case 'AREA_OFFICER':
+      return 'Theo dõi tình hình cấp nước trên địa bàn, phối hợp xác minh thực địa và phản hồi người dân.';
+    default:
+      return 'Theo dõi tiến độ khắc phục và đôn đốc các đơn vị liên quan xử lý đúng hạn.';
+  }
+}
