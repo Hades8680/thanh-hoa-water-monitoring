@@ -15,9 +15,7 @@ import { UtilityRankingPage } from './pages/UtilityRankingPage';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5_000,
-      refetchOnWindowFocus: true,
-      refetchInterval: 15_000,
+      staleTime: 20_000,
       retry: 1,
     },
   },
