@@ -27,6 +27,7 @@ RUN pnpm --filter @water/web build
 ENV NODE_ENV=production
 ENV SERVE_STATIC_WEB=true
 ENV PORT=10000
+ENV NODE_OPTIONS="--max-old-space-size=384"
 
 EXPOSE 10000
 
