@@ -240,9 +240,9 @@ export function ThanhHoaMap({
   }, [selectedStationId, stations]);
 
   return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-slate-200 ${heightClass}`}>
+    <div className={`relative isolate z-0 w-full overflow-hidden rounded-xl border border-slate-200 ${heightClass}`}>
       <div ref={containerRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute bottom-6 sm:bottom-3 left-2 sm:left-3 z-[400] flex flex-wrap gap-x-2 gap-y-1 rounded-lg border border-slate-200 bg-white/95 px-2 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur max-w-[calc(100%-16px)]">
+      <div className="pointer-events-none absolute bottom-6 sm:bottom-3 left-2 sm:left-3 z-10 flex flex-wrap gap-x-2 gap-y-1 rounded-lg border border-slate-200 bg-white/95 px-2 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur max-w-[calc(100%-16px)]">
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Đạt chuẩn
         </span>
