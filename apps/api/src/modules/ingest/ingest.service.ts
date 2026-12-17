@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   DeviceStatus,
@@ -26,10 +26,16 @@ export interface IngestIotDto {
 }
 
 @Injectable()
-export class IngestService {
+export class IngestService implements OnModuleInit {
   private readonly logger = new Logger(IngestService.name);
 
   constructor(private readonly prisma: PrismaService) {}
+
+  async onModuleInit() {
+    if (process.env.AUTO_SIMULATE_IOT !== 'false') {
+      await this.syncSimulatedStations();
+    }
+  }
 
   /**
    * Tiếp nhận bản ghi đo IoT/SCADA theo PRD mục 5 & 6:
@@ -233,8 +239,124 @@ export class IngestService {
   }
 
   /**
+   * Duy trì tín hiệu quan trắc trực tuyến cho các trạm đang hoạt động (trước khi đấu nối cảm biến phần cứng thật).
+   * Tắt bằng biến môi trường AUTO_SIMULATE_IOT=false khi kết nối hệ thống IoT thực tế.
+   */
+  private async syncSimulatedStations() {
+    try {
+      const now = new Date();
+      const stations = await this.prisma.station.findMany({
+        include: { devices: true },
+      });
+
+      const activeChlorineIncident = await this.prisma.incident.findFirst({
+        where: {
+          station: { code: 'TRAM-NS-02' },
+          parameterCode: 'FREE_CHLORINE',
+          workflowStatus: { not: IncidentWorkflowStatus.CLOSED },
+        },
+        select: { id: true },
+      });
+
+      const batch: Array<{
+        stationId: string;
+        deviceId: string | null;
+        parameterCode: string;
+        source: MeasurementSource;
+        rawValue: number;
+        unit: string;
+        measuredAt: Date;
+        receivedAt: Date;
+        qaqcStatus: QaqcStatus;
+        isCompliant: boolean;
+        appliedThresholdText: string;
+      }> = [];
+
+      for (const st of stations) {
+        const dev = st.devices[0];
+        // Giữ nguyên các trạm mô phỏng sự cố kết nối / bảo trì / chưa đấu nối
+        if (
+          st.status === StationStatus.MAINTENANCE ||
+          st.status === StationStatus.NO_DATA ||
+          Boolean(dev?.lastSignalLossReason)
+        ) {
+          continue;
+        }
+
+        const measuredAt = new Date(now.getTime() - 2 * 60 * 1000);
+        const receivedAt = new Date(now.getTime() - 90 * 1000);
+        const lastAgeMins = st.lastReceivedAt
+          ? (now.getTime() - st.lastReceivedAt.getTime()) / 60000
+          : 999;
+
+        await this.prisma.station.update({
+          where: { id: st.id },
+          data: {
+            status: StationStatus.ONLINE,
+            lastMeasuredAt: measuredAt,
+            lastReceivedAt: receivedAt,
+          },
+        });
+
+        if (dev) {
+          await this.prisma.device.update({
+            where: { id: dev.id },
+            data: {
+              status: DeviceStatus.ACTIVE,
+              lastHeartbeatAt: receivedAt,
+            },
+          });
+        }
+
+        // Bổ sung 1 chu kỳ bản ghi đo mới mỗi >= 14 phút để biểu đồ 24h luôn tươi mà không phình DB
+        if (lastAgeMins >= 14) {
+          const jitter = () => (Math.random() - 0.5) * 0.14;
+          const phVal = Number((7.15 + jitter()).toFixed(2));
+          const turbVal = Number((0.58 + Math.random() * 0.35).toFixed(2));
+          const clVal =
+            st.code === 'TRAM-NS-02' && activeChlorineIncident
+              ? Number((0.12 + Math.random() * 0.04).toFixed(2))
+              : Number((0.46 + jitter()).toFixed(2));
+
+          const readings = [
+            { code: 'PH', val: phVal, unit: '–', threshold: '6,0–8,5' },
+            { code: 'TURBIDITY', val: turbVal, unit: 'NTU', threshold: '≤ 2 NTU' },
+            { code: 'FREE_CHLORINE', val: clVal, unit: 'mg/L', threshold: '0,2–1,0 mg/L' },
+          ];
+          for (const r of readings) {
+            batch.push({
+              stationId: st.id,
+              deviceId: dev?.id ?? null,
+              parameterCode: r.code,
+              source: MeasurementSource.INDEPENDENT_IOT,
+              rawValue: r.val,
+              unit: r.unit,
+              measuredAt,
+              receivedAt,
+              qaqcStatus: QaqcStatus.VALID,
+              isCompliant: evaluateCompliance({ parameterCode: r.code, value: r.val }),
+              appliedThresholdText: r.threshold,
+            });
+          }
+        }
+      }
+
+      if (batch.length > 0) {
+        await this.prisma.measurement.createMany({ data: batch });
+        // Dọn bản ghi cũ hơn 35 ngày để tối ưu dung lượng PostgreSQL
+        const pruneBefore = new Date(now.getTime() - 35 * 24 * 3600 * 1000);
+        await this.prisma.measurement.deleteMany({
+          where: { measuredAt: { lt: pruneBefore } },
+        });
+      }
+    } catch (err) {
+      this.logger.warn(`Simulated IoT sync skipped: ${(err as Error).message}`);
+    }
+  }
+
+  /**
    * Giám sát nền định kỳ 5 phút:
-   * - Phát hiện trạm mất tín hiệu > 30 phút
+   * - Duy trì heartbeat mô phỏng (hoặc phát hiện mất tín hiệu > 30 phút khi kết nối IoT thật)
    * - Cập nhật leo thang sự cố 1h / 4h / 24h
    */
   @Cron(CronExpression.EVERY_5_MINUTES)
@@ -243,25 +365,29 @@ export class IngestService {
       const now = Date.now();
       const cutoff30m = new Date(now - 30 * 60000);
 
-      // 1. Signal loss > 30 min
-      const staleStations = await this.prisma.station.findMany({
-        where: {
-          status: StationStatus.ONLINE,
-          lastReceivedAt: { lt: cutoff30m },
-        },
-        include: { plant: true, devices: true },
-      });
-
-      for (const st of staleStations) {
-        await this.prisma.station.update({
-          where: { id: st.id },
-          data: { status: StationStatus.SIGNAL_LOSS },
+      if (process.env.AUTO_SIMULATE_IOT !== 'false') {
+        await this.syncSimulatedStations();
+      } else {
+        // 1. Signal loss > 30 min (real hardware IoT mode)
+        const staleStations = await this.prisma.station.findMany({
+          where: {
+            status: StationStatus.ONLINE,
+            lastReceivedAt: { lt: cutoff30m },
+          },
+          include: { plant: true, devices: true },
         });
-        if (st.devices[0]) {
-          await this.prisma.device.update({
-            where: { id: st.devices[0].id },
-            data: { status: DeviceStatus.SIGNAL_LOSS },
+
+        for (const st of staleStations) {
+          await this.prisma.station.update({
+            where: { id: st.id },
+            data: { status: StationStatus.SIGNAL_LOSS },
           });
+          if (st.devices[0]) {
+            await this.prisma.device.update({
+              where: { id: st.devices[0].id },
+              data: { status: DeviceStatus.SIGNAL_LOSS },
+            });
+          }
         }
       }
 

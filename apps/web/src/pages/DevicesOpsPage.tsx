@@ -89,7 +89,7 @@ export function DevicesOpsPage() {
             Thiết bị quan trắc & Vận hành hệ thống
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Theo dõi uptime (K5), mất tín hiệu &gt;30 phút, hạn hiệu chuẩn/kiểm định (K6 — báo trước
+            Theo dõi tỷ lệ hoạt động (uptime), mất tín hiệu &gt;30 phút, hạn hiệu chuẩn/kiểm định (báo trước
             30 ngày) và ticket bảo trì
           </p>
         </div>
@@ -138,7 +138,7 @@ export function DevicesOpsPage() {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase text-slate-500">K5 · Uptime 30 ngày</div>
+            <div className="text-[11px] font-bold uppercase text-slate-500">Uptime trung bình 30 ngày</div>
             <div className="text-2xl font-bold tabular-nums mt-2">
               {summary.k5AvgUptime !== null ? `${summary.k5AvgUptime}%` : '—'}
             </div>
@@ -153,7 +153,7 @@ export function DevicesOpsPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
             <div className="text-[11px] font-bold uppercase text-slate-500 flex justify-between">
-              K6 · Đo pháp lý còn hạn <ShieldAlert className="w-4 h-4 text-rose-600" />
+              Thiết bị đo pháp lý còn hạn <ShieldAlert className="w-4 h-4 text-rose-600" />
             </div>
             <div className="text-2xl font-bold tabular-nums mt-2">{summary.k6LegalPercent}%</div>
             <div className="mt-1">

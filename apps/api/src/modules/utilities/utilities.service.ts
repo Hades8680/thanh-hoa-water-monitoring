@@ -261,7 +261,7 @@ export class UtilitiesService {
     return {
       period: period || '30d',
       formulaNote:
-        'Công thức tính điểm tổng hợp (0–100): 50% K1 (WQCI) + 20% K4 (MTTR) + 20% K7 (Tuân thủ nghĩa vụ) + 10% K8 (Đối chiếu dữ liệu)',
+        'Công thức tính điểm tổng hợp (0–100): 50% WQCI + 20% Thời gian xử lý (MTTR) + 20% Tuân thủ nghĩa vụ + 10% Đối chiếu dữ liệu',
       updatedAt: new Date().toISOString(),
       items: ranked,
     };

@@ -73,7 +73,7 @@ export function UtilityRankingPage() {
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             {data?.formulaNote ||
-              'Công thức tính điểm tổng hợp (0–100): 50% K1 (WQCI) + 20% K4 (MTTR) + 20% K7 (Tuân thủ nghĩa vụ) + 10% K8 (Đối chiếu dữ liệu)'}
+              'Công thức tính điểm tổng hợp (0–100): 50% WQCI + 20% Thời gian xử lý (MTTR) + 20% Tuân thủ nghĩa vụ + 10% Đối chiếu dữ liệu'}
           </p>
         </div>
 
@@ -116,11 +116,11 @@ export function UtilityRankingPage() {
                     Điểm (0–100) <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3 px-4">K1 · WQCI</th>
-                <th className="py-3 px-4">K3 · Sự cố</th>
-                <th className="py-3 px-4">K4 · MTTR</th>
-                <th className="py-3 px-4">K7 · Nghĩa vụ</th>
-                <th className="py-3 px-4">K8 · Độ lệch</th>
+                <th className="py-3 px-4">Chỉ số WQCI</th>
+                <th className="py-3 px-4">Sự cố mở</th>
+                <th className="py-3 px-4">Thời gian xử lý</th>
+                <th className="py-3 px-4">Tuân thủ nghĩa vụ</th>
+                <th className="py-3 px-4">Độ lệch dữ liệu</th>
                 <th className="py-3 px-4 text-right">Hồ sơ</th>
               </tr>
             </thead>
@@ -293,25 +293,25 @@ export function UtilityRankingPage() {
                 {detail.metrics && (
                   <div className="grid grid-cols-4 gap-2.5">
                     <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">K1 (50%)</div>
+                      <div className="text-[10px] text-slate-500 uppercase font-semibold">WQCI (50%)</div>
                       <div className="text-base font-bold tabular-nums text-slate-900 mt-0.5">
                         {detail.metrics.scoreBreakdown.k1Component}
                       </div>
                     </div>
                     <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">K4 (20%)</div>
+                      <div className="text-[10px] text-slate-500 uppercase font-semibold">MTTR (20%)</div>
                       <div className="text-base font-bold tabular-nums text-slate-900 mt-0.5">
                         {detail.metrics.scoreBreakdown.k4Score}
                       </div>
                     </div>
                     <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">K7 (20%)</div>
+                      <div className="text-[10px] text-slate-500 uppercase font-semibold">Nghĩa vụ (20%)</div>
                       <div className="text-base font-bold tabular-nums text-slate-900 mt-0.5">
                         {detail.metrics.scoreBreakdown.k7Score}
                       </div>
                     </div>
                     <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">K8 (10%)</div>
+                      <div className="text-[10px] text-slate-500 uppercase font-semibold">Đối chiếu (10%)</div>
                       <div className="text-base font-bold tabular-nums text-slate-900 mt-0.5">
                         {detail.metrics.scoreBreakdown.k8Score}
                       </div>
@@ -384,7 +384,7 @@ export function UtilityRankingPage() {
                 <div className="rounded-lg border border-slate-200 p-4">
                   <div className="text-xs font-bold text-slate-800 mb-2.5 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-sky-600" />
-                    Theo dõi từng nghĩa vụ tuân thủ (K7)
+                    Theo dõi từng nghĩa vụ tuân thủ định kỳ
                   </div>
                   <div className="divide-y divide-slate-100 text-xs">
                     {detail.obligations.map((ob: any) => (

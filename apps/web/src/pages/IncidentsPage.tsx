@@ -45,7 +45,7 @@ const TRIGGER_SOURCE_LABELS: Record<string, string> = {
   IOT_15M: 'Trạm IoT online (vượt ngưỡng liên tục ≥15 phút)',
   LAB_SAMPLE: 'Kết quả xét nghiệm phòng Lab',
   DEVICE_MONITOR: 'Giám sát thiết bị / mất tín hiệu',
-  K8_CHECK: 'Đối chiếu độ lệch dữ liệu (K8)',
+  K8_CHECK: 'Đối chiếu độ lệch dữ liệu',
 };
 
 const NOTIF_CHANNEL_LABELS: Record<string, string> = {
@@ -348,7 +348,7 @@ export function IncidentsPage() {
               activeTab === 'complaints' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600'
             }`}
           >
-            Phản ánh người dân K9 ({complaints?.length ?? 0})
+            Phản ánh người dân ({complaints?.length ?? 0})
           </button>
         </div>
       </div>
@@ -1050,7 +1050,7 @@ export function IncidentsPage() {
             }}
             className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3 text-xs"
           >
-            <h3 className="text-sm font-bold text-slate-900">Ghi nhận phản ánh người dân (K9)</h3>
+            <h3 className="text-sm font-bold text-slate-900">Ghi nhận phản ánh người dân</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block font-semibold mb-1">Kênh tiếp nhận</label>

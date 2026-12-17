@@ -263,7 +263,7 @@ export function ReportsLabPage() {
             Báo cáo định kỳ, Xét nghiệm ngoại kiểm & Đối chiếu dữ liệu
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Nhập nội kiểm/ngoại kiểm (thủ công, Excel, API), đối chiếu K8, xuất Excel/PDF và tra cứu
+            Nhập nội kiểm/ngoại kiểm (thủ công, Excel, API), đối chiếu đa nguồn, xuất Excel/PDF và tra cứu
             Audit Log
           </p>
         </div>
@@ -271,7 +271,7 @@ export function ReportsLabPage() {
         <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg text-xs">
           {[
             { k: 'lab', label: 'Xét nghiệm Lab', icon: FlaskConical },
-            { k: 'k8', label: `Đối chiếu K8 (${k8Data?.warningCount ?? 0} lệch)`, icon: GitCompareArrows },
+            { k: 'k8', label: `Đối chiếu đa nguồn (${k8Data?.warningCount ?? 0} lệch)`, icon: GitCompareArrows },
             { k: 'export', label: 'Xuất Báo cáo', icon: FileSpreadsheet },
             { k: 'audit', label: 'Audit Log & Ngưỡng', icon: History },
           ].map((t) => {
@@ -509,7 +509,7 @@ export function ReportsLabPage() {
       {tab === 'k8' && (
         <div className="space-y-4">
           <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-xs text-sky-900">
-            <b>Nguyên tắc đối chiếu K8:</b> So sánh dữ liệu tại cùng điểm đo và khung giờ giữa{' '}
+            <b>Nguyên tắc đối chiếu đa nguồn:</b> So sánh dữ liệu tại cùng điểm đo và khung giờ giữa{' '}
             <b>Trạm IoT độc lập</b>, <b>SCADA tự báo cáo</b> và <b>Ngoại kiểm Y tế</b>. Hệ thống
             cảnh báo khi độ lệch tuyệt đối vượt quá <b>2 lần sai số kỹ thuật thiết bị</b>.
           </div>
@@ -526,7 +526,7 @@ export function ReportsLabPage() {
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-[11px] font-bold uppercase text-slate-500">Tỷ lệ cảnh báo K8</div>
+              <div className="text-[11px] font-bold uppercase text-slate-500">Tỷ lệ cảnh báo lệch</div>
               <div className="text-2xl font-bold tabular-nums mt-1">
                 {k8Data?.warningRatePercent ?? 0}%
               </div>
@@ -545,7 +545,7 @@ export function ReportsLabPage() {
                     <th className="py-3 px-4">SCADA tự báo cáo</th>
                     <th className="py-3 px-4">Ngoại kiểm Y tế</th>
                     <th className="py-3 px-4">Độ lệch / Giới hạn 2×</th>
-                    <th className="py-3 px-4">Đánh giá K8</th>
+                    <th className="py-3 px-4">Đánh giá đối chiếu</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -665,7 +665,7 @@ export function ReportsLabPage() {
                   </div>
                 </div>
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-                  <div className="text-slate-500">Cảnh báo lệch K8</div>
+                  <div className="text-slate-500">Cảnh báo lệch dữ liệu</div>
                   <div className="text-lg font-bold tabular-nums text-amber-700 mt-0.5">
                     {summaryReport.provinceSummary.k8WarningCount}
                   </div>

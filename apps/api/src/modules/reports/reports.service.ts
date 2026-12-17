@@ -608,7 +608,7 @@ export class ReportsService {
     wsSummary.addRow(['Tổng sự cố đang mở', report.provinceSummary.openIncidentsTotal]);
     wsSummary.addRow(['Số mẫu xét nghiệm trong kỳ', report.provinceSummary.labSamplesCount]);
     wsSummary.addRow(['Số mẫu không đạt chuẩn', report.provinceSummary.labFailingCount]);
-    wsSummary.addRow(['Số cảnh báo lệch dữ liệu K8', report.provinceSummary.k8WarningCount]);
+    wsSummary.addRow(['Số cảnh báo lệch dữ liệu đa nguồn', report.provinceSummary.k8WarningCount]);
     wsSummary.getRow(1).font = { bold: true, size: 14 };
     wsSummary.getRow(6).font = { bold: true };
     wsSummary.columns = [{ width: 42 }, { width: 28 }];
@@ -620,11 +620,11 @@ export class ReportsService {
       { header: 'Tên đơn vị cấp nước', key: 'name', width: 36 },
       { header: 'Địa bàn', key: 'areaName', width: 18 },
       { header: 'Điểm (0-100)', key: 'score', width: 14 },
-      { header: 'K1 WQCI (%)', key: 'wqci', width: 14 },
+      { header: 'Chỉ số WQCI (%)', key: 'wqci', width: 16 },
       { header: 'Sự cố mở', key: 'openIncidentsCount', width: 12 },
-      { header: 'K4 MTTR (giờ)', key: 'mttrHours', width: 15 },
-      { header: 'K7 Nghĩa vụ (%)', key: 'k7Percent', width: 16 },
-      { header: 'K8 Tỷ lệ lệch (%)', key: 'k8DiscrepancyRate', width: 18 },
+      { header: 'MTTR (giờ)', key: 'mttrHours', width: 15 },
+      { header: 'Tuân thủ nghĩa vụ (%)', key: 'k7Percent', width: 20 },
+      { header: 'Tỷ lệ lệch dữ liệu (%)', key: 'k8DiscrepancyRate', width: 20 },
     ];
     wsRank.getRow(1).font = { bold: true };
     for (const u of report.utilities) {
@@ -699,7 +699,7 @@ export class ReportsService {
       doc.fontSize(10);
       doc.text(`• Số đơn vị cấp nước theo dõi: ${report.provinceSummary.utilitiesCount}`);
       doc.text(
-        `• Chỉ số tuân thủ chất lượng nước (K1 WQCI trung bình): ${
+        `• Chỉ số tuân thủ chất lượng nước (WQCI trung bình): ${
           report.provinceSummary.avgWqci !== null
             ? `${report.provinceSummary.avgWqci}%`
             : 'Không đủ dữ liệu'
@@ -712,7 +712,7 @@ export class ReportsService {
       doc.text(
         `• Mẫu xét nghiệm trong kỳ: ${report.provinceSummary.labSamplesCount} (Không đạt: ${report.provinceSummary.labFailingCount})`,
       );
-      doc.text(`• Cảnh báo lệch dữ liệu tự báo cáo (K8): ${report.provinceSummary.k8WarningCount}`);
+      doc.text(`• Cảnh báo lệch dữ liệu tự báo cáo: ${report.provinceSummary.k8WarningCount}`);
       doc.moveDown(1);
 
       doc.fontSize(12).text('2. Bảng xếp hạng đơn vị cấp nước (Thang điểm 0–100)');
@@ -723,7 +723,7 @@ export class ReportsService {
         doc.text(
           `#${u.rank}  ${u.name} (${u.areaName}) — Điểm: ${u.score}/100 | WQCI: ${
             u.wqci !== null ? `${u.wqci}%` : 'Không đủ dữ liệu'
-          } | Sự cố mở: ${u.openIncidentsCount} | K7: ${u.k7Percent}% | Lệch K8: ${u.k8DiscrepancyRate}%`,
+          } | Sự cố mở: ${u.openIncidentsCount} | Nghĩa vụ: ${u.k7Percent}% | Lệch DL: ${u.k8DiscrepancyRate}%`,
         );
         doc.moveDown(0.25);
       }

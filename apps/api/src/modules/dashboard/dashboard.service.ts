@@ -344,7 +344,7 @@ export class DashboardService {
           value: violatingUtilities.length,
           totalUtilities: rankingResult.items.length,
           status: violatingUtilities.length === 0 ? 'GREEN' : 'RED',
-          thresholdNote: 'Gồm vượt ngưỡng, quá hạn nghĩa vụ K7 hoặc lệch dữ liệu K8',
+          thresholdNote: 'Gồm vượt ngưỡng, quá hạn nghĩa vụ hoặc lệch dữ liệu',
         },
         k9: {
           code: 'K9',

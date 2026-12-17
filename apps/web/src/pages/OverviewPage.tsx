@@ -127,7 +127,7 @@ export function OverviewPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              K1 · WQCI
+              Chỉ số WQCI
             </span>
             <Activity className="w-4 h-4 text-sky-600" />
           </div>
@@ -155,7 +155,7 @@ export function OverviewPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              K2 · Dân số đạt chuẩn
+              Dân số đạt chuẩn
             </span>
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
@@ -180,7 +180,7 @@ export function OverviewPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              K3 · Vượt ngưỡng mở
+              Vượt ngưỡng đang mở
             </span>
             <AlertOctagon className="w-4 h-4 text-rose-600" />
           </div>
@@ -207,7 +207,7 @@ export function OverviewPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              K5 · Uptime trạm
+              Tỷ lệ hoạt động trạm
             </span>
             <Cpu className="w-4 h-4 text-sky-600" />
           </div>
@@ -256,7 +256,7 @@ export function OverviewPage() {
             </div>
           </div>
           <div className="text-[11px] text-slate-500">
-            Vượt ngưỡng, trễ K7 hoặc lệch K8
+            Vượt ngưỡng, trễ nghĩa vụ hoặc lệch dữ liệu
           </div>
         </button>
 
@@ -268,7 +268,7 @@ export function OverviewPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              K9 · Phản ánh dân
+              Phản ánh người dân
             </span>
             <MessageSquareWarning className="w-4 h-4 text-amber-600" />
           </div>
@@ -468,7 +468,7 @@ export function OverviewPage() {
               <div>
                 <h2 className="text-sm font-bold text-slate-900">5 đơn vị cần chú ý nhất</h2>
                 <p className="text-[11px] text-slate-500">
-                  Xếp từ điểm thấp nhất theo công thức 50% K1 + 20% K4 + 20% K7 + 10% K8
+                  Xếp từ điểm thấp nhất (50% WQCI + 20% MTTR + 20% Nghĩa vụ + 10% Đối chiếu)
                 </p>
               </div>
               <button
@@ -494,7 +494,7 @@ export function OverviewPage() {
                       <b className="tabular-nums">
                         {u.wqci !== null ? `${u.wqci}%` : 'Không đủ DL'}
                       </b>{' '}
-                      · Sự cố mở: <b>{u.openIncidentsCount}</b> · K7: <b>{u.k7Percent}%</b>
+                      · Sự cố mở: <b>{u.openIncidentsCount}</b> · Nghĩa vụ: <b>{u.k7Percent}%</b>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
