@@ -16,6 +16,7 @@ import {
 } from '@prisma/client';
 import { evaluateCompliance } from '@water/shared';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RealtimeService } from '../realtime/realtime.service';
 
 export interface IngestIotDto {
   stationCode: string;
@@ -29,7 +30,10 @@ export interface IngestIotDto {
 export class IngestService implements OnModuleInit {
   private readonly logger = new Logger(IngestService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtimeService: RealtimeService,
+  ) {}
 
   async onModuleInit() {
     if (process.env.AUTO_SIMULATE_IOT !== 'false') {
@@ -348,6 +352,7 @@ export class IngestService implements OnModuleInit {
         await this.prisma.measurement.deleteMany({
           where: { measuredAt: { lt: pruneBefore } },
         });
+        this.realtimeService.emit('INGEST');
       }
     } catch (err) {
       this.logger.warn(`Simulated IoT sync skipped: ${(err as Error).message}`);
@@ -413,6 +418,7 @@ export class IngestService implements OnModuleInit {
             where: { id: inc.id },
             data: { escalationLevel: nextEsc },
           });
+          this.realtimeService.emit('INCIDENTS');
         }
       }
     } catch (err) {

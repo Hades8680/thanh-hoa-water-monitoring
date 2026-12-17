@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { ScreenCode } from '@water/shared';
 import clsx from 'clsx';
+import { API_BASE } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 interface NavItem {
@@ -39,7 +40,40 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout, canAccessScreen } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [realtimeLive, setRealtimeLive] = useState(false);
   const queryClient = useQueryClient();
+
+  // Real-time Server-Sent Events subscription so multi-user sessions stay in sync instantaneously
+  useEffect(() => {
+    if (!user?.id) return;
+    const token = localStorage.getItem('water_access_token');
+    if (!token) return;
+
+    const url = `${API_BASE.replace(/\/$/, '')}/realtime/events?token=${encodeURIComponent(token)}`;
+    const es = new EventSource(url);
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    es.onopen = () => setRealtimeLive(true);
+    es.onerror = () => setRealtimeLive(false);
+    es.onmessage = (evt) => {
+      try {
+        const data = JSON.parse(evt.data);
+        if (data?.type === 'PING') return;
+      } catch {
+        // Non-JSON payload still triggers sync
+      }
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        queryClient.invalidateQueries({ refetchType: 'active' });
+      }, 120);
+    };
+
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      es.close();
+      setRealtimeLive(false);
+    };
+  }, [user?.id, queryClient]);
 
   const handleManualRefresh = async () => {
     setRefreshing(true);
@@ -185,9 +219,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                <span
+                  title={
+                    realtimeLive
+                      ? 'Đã kết nối đồng bộ thời gian thực (SSE)'
+                      : 'Đang đồng bộ định kỳ tự động'
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200"
+                >
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Giám sát trực tuyến
+                  {realtimeLive ? 'Đồng bộ trực tuyến' : 'Giám sát trực tuyến'}
                 </span>
                 <span className="hidden md:inline text-xs text-slate-500 truncate">
                   {user.roleMeta.scopeDescription}

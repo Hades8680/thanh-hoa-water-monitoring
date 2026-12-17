@@ -9,6 +9,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { DevicesModule } from './modules/devices/devices.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
 import { IngestModule } from './modules/ingest/ingest.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { StationsModule } from './modules/stations/stations.module';
 import { UtilitiesModule } from './modules/utilities/utilities.module';
@@ -35,6 +36,7 @@ class HealthController {
     PrismaModule,
     AuditModule,
     AuthModule,
+    RealtimeModule,
     UtilitiesModule,
     DashboardModule,
     StationsModule,
