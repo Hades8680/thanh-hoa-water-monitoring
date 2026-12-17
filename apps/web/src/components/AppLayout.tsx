@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -40,6 +40,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (user) {
+      document.title = `${user.roleMeta.shortLabel} · Nước sạch Thanh Hóa`;
+    }
+  }, [user]);
 
   const handleManualRefresh = async () => {
     setRefreshing(true);

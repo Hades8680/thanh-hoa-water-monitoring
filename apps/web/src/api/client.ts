@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { sessionToken } from '../utils/session';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
@@ -8,7 +9,7 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('water_access_token');
+  const token = sessionToken.get();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,7 +20,7 @@ apiClient.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401 && !window.location.pathname.startsWith('/login')) {
-      localStorage.removeItem('water_access_token');
+      sessionToken.clear();
       window.location.href = '/login';
     }
     return Promise.reject(err);

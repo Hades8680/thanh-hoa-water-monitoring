@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { RoleMeta, ScreenCode, UserRole } from '@water/shared';
 import { apiClient } from '../api/client';
+import { sessionToken } from '../utils/session';
 
 export interface AuthUserProfile {
   id: string;
@@ -34,13 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     async function bootstrap() {
-      const token = localStorage.getItem('water_access_token');
+      const token = sessionToken.get();
       if (token) {
         try {
           const meRes = await apiClient.get<AuthUserProfile>('/auth/me');
           if (active) setUser(meRes.data);
         } catch {
-          localStorage.removeItem('water_access_token');
+          sessionToken.clear();
         }
       }
       if (active) setLoading(false);
@@ -56,13 +57,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       '/auth/login',
       { email, password },
     );
-    localStorage.setItem('water_access_token', res.data.accessToken);
+    sessionToken.set(res.data.accessToken);
     queryClient.removeQueries();
     setUser(res.data.user);
   };
 
   const logout = () => {
-    localStorage.removeItem('water_access_token');
+    sessionToken.clear();
     setUser(null);
     queryClient.clear();
   };
