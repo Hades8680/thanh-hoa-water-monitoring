@@ -63,12 +63,13 @@ function formatTimelineAction(raw: string): string {
 }
 
 function renderNotificationContent(message: string) {
-  const levelMatch = message.match(/^\[(ĐỎ[^\]]*|VÀNG[^\]]*|ĐÃ ĐÓNG[^\]]*)\]\s*(.*)$/);
+  const levelMatch = message.match(/^\[(ĐỎ[^\]]*|VÀNG[^\]]*|ĐÃ ĐÓNG[^\]]*|GIAO VIỆC[^\]]*)\]\s*(.*)$/);
   const levelTag = levelMatch ? levelMatch[1] : null;
   const body = levelMatch ? levelMatch[2] : message;
 
   const isRed = levelTag?.startsWith('ĐỎ');
   const isClosed = levelTag?.startsWith('ĐÃ ĐÓNG');
+  const isAssign = levelTag?.startsWith('GIAO VIỆC');
 
   // Detect semicolon-separated parameter breach list like "SC-2026-007: pH: 9.9 (ngưỡng ...); Độ đục: 3 NTU..."
   const colonIdx = body.indexOf(': ');
@@ -86,7 +87,9 @@ function renderNotificationContent(message: string) {
                 ? 'bg-rose-50 border-rose-200 text-rose-700'
                 : isClosed
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                  : 'bg-amber-50 border-amber-200 text-amber-800'
+                  : isAssign
+                    ? 'bg-sky-50 border-sky-200 text-sky-700'
+                    : 'bg-amber-50 border-amber-200 text-amber-800'
             }`}
           >
             {levelTag}
@@ -437,8 +440,14 @@ export function IncidentsPage() {
                           icon="none"
                         />
                       </div>
-                      <span className="text-[10px] text-slate-400 tabular-nums">
-                        {formatDateTime(inc.createdAt)}
+                      <span
+                        className="text-[10px] text-slate-500 tabular-nums shrink-0"
+                        title={`Phát sinh: ${formatDateTime(inc.createdAt)} · Cập nhật: ${formatDateTime(inc.updatedAt || inc.createdAt)}`}
+                      >
+                        {inc.updatedAt &&
+                        new Date(inc.updatedAt).getTime() - new Date(inc.createdAt).getTime() > 60_000
+                          ? `Cập nhật: ${formatDateTime(inc.updatedAt)}`
+                          : formatDateTime(inc.createdAt)}
                       </span>
                     </div>
                     <div className="text-xs font-medium text-slate-800 line-clamp-2">
@@ -546,6 +555,12 @@ export function IncidentsPage() {
                             ? ROLE_SHORT_LABELS[detail.assignedToRole]
                             : 'Chưa phân công')}
                       </b>
+                      {detail.updatedAt && (
+                        <span className="text-slate-400 tabular-nums">
+                          {' '}
+                          · Cập nhật: {formatDateTime(detail.updatedAt)}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-800 space-y-2">
@@ -704,9 +719,10 @@ export function IncidentsPage() {
                         <button
                           onClick={() => assignMut.mutate()}
                           disabled={assignMut.isPending}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 font-semibold"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2.5 sm:py-1.5 font-semibold disabled:opacity-50"
                         >
-                          <Send className="w-3.5 h-3.5" /> Giao việc
+                          <Send className="w-3.5 h-3.5" />{' '}
+                          {assignMut.isPending ? 'Đang giao việc...' : 'Giao việc'}
                         </button>
                       </div>
                     )}
@@ -882,49 +898,57 @@ export function IncidentsPage() {
                 {/* Alert Dispatch Log & Timeline */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="rounded-lg border border-slate-200 p-3.5">
-                    <div className="font-bold text-slate-800 mb-2.5">
-                      Nhật ký xử lý ({detail.events.length} bước)
+                    <div className="font-bold text-slate-800 mb-2.5 flex items-center justify-between gap-2">
+                      <span>Nhật ký xử lý ({detail.events.length} bước)</span>
+                      <span className="text-[10px] font-medium text-slate-400">Mới nhất ở trên</span>
                     </div>
-                    <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
-                      {detail.events.map((ev: any, idx: number) => (
-                        <div
-                          key={ev.id}
-                          className="relative pl-6 pb-2 border-l-2 border-sky-200 last:border-l-transparent ml-2"
-                        >
-                          <span className="absolute -left-[9px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-[9px] font-bold text-white">
-                            {idx + 1}
-                          </span>
-                          <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                            {ev.toStatus && (
-                              <span className="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[10px] font-semibold text-sky-800">
-                                {ev.fromStatus && ev.fromStatus !== ev.toStatus
-                                  ? `${WORKFLOW_STATUS_LABELS[ev.fromStatus as IncidentWorkflowStatus]} → ${WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}`
-                                  : WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}
-                              </span>
-                            )}
-                            <span className="text-[10px] text-slate-400 tabular-nums">
-                              {formatDateTime(ev.createdAt)}
+                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                      {[...detail.events].reverse().map((ev: any, revIdx: number) => {
+                        const stepNo = detail.events.length - revIdx;
+                        return (
+                          <div
+                            key={ev.id}
+                            className="relative pl-6 pb-2 border-l-2 border-sky-200 last:border-l-transparent ml-2"
+                          >
+                            <span
+                              className={`absolute -left-[9px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white ${
+                                revIdx === 0 ? 'bg-sky-600 ring-2 ring-sky-200' : 'bg-slate-400'
+                              }`}
+                            >
+                              {stepNo}
                             </span>
-                          </div>
-                          <div className="font-semibold text-slate-900 leading-snug">
-                            {formatTimelineAction(ev.action)}
-                          </div>
-                          {ev.note && (
-                            <div className="mt-1 rounded bg-slate-50 border border-slate-100 px-2 py-1 text-[11px] text-slate-700 leading-snug">
-                              {ev.note}
+                            <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                              {ev.toStatus && (
+                                <span className="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[10px] font-semibold text-sky-800">
+                                  {ev.fromStatus && ev.fromStatus !== ev.toStatus
+                                    ? `${WORKFLOW_STATUS_LABELS[ev.fromStatus as IncidentWorkflowStatus]} → ${WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}`
+                                    : WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}
+                                </span>
+                              )}
+                              <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
+                                {formatDateTime(ev.createdAt)}
+                              </span>
                             </div>
-                          )}
-                          <div className="text-[10px] text-slate-500 mt-1">
-                            Thực hiện:{' '}
-                            <b className="text-slate-700">
-                              {ev.actor?.fullName || 'Hệ thống tự động'}
-                            </b>
-                            {ev.actor?.role && (
-                              <span> ({ROLE_SHORT_LABELS[ev.actor.role] || ev.actor.role})</span>
+                            <div className="font-semibold text-slate-900 leading-snug">
+                              {formatTimelineAction(ev.action)}
+                            </div>
+                            {ev.note && (
+                              <div className="mt-1 rounded bg-slate-50 border border-slate-100 px-2 py-1 text-[11px] text-slate-700 leading-snug">
+                                {ev.note}
+                              </div>
                             )}
+                            <div className="text-[10px] text-slate-500 mt-1">
+                              Thực hiện:{' '}
+                              <b className="text-slate-700">
+                                {ev.actor?.fullName || 'Hệ thống tự động'}
+                              </b>
+                              {ev.actor?.role && (
+                                <span> ({ROLE_SHORT_LABELS[ev.actor.role] || ev.actor.role})</span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
 

@@ -337,8 +337,14 @@ export function OverviewPage() {
                         icon="none"
                       />
                     </div>
-                    <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
-                      {formatDateTime(inc.createdAt)}
+                    <span
+                      className="text-[11px] text-slate-500 tabular-nums shrink-0"
+                      title={`Phát sinh: ${formatDateTime(inc.createdAt)} · Cập nhật: ${formatDateTime(inc.updatedAt || inc.createdAt)}`}
+                    >
+                      {inc.updatedAt &&
+                      new Date(inc.updatedAt).getTime() - new Date(inc.createdAt).getTime() > 60_000
+                        ? `Cập nhật: ${formatDateTime(inc.updatedAt)}`
+                        : formatDateTime(inc.createdAt)}
                     </span>
                   </div>
                   <div className="text-xs font-medium text-slate-800 line-clamp-2">

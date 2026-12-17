@@ -65,7 +65,7 @@ export class IncidentsService {
         closedBy: { select: { id: true, fullName: true, role: true } },
         followUps: true,
       },
-      orderBy: [{ workflowStatus: 'asc' }, { severity: 'asc' }, { createdAt: 'desc' }],
+      orderBy: [{ workflowStatus: 'asc' }, { severity: 'asc' }, { updatedAt: 'desc' }],
     });
 
     return {
@@ -242,19 +242,38 @@ export class IncidentsService {
       AREA_OFFICER: 'Đơn vị phụ trách địa bàn',
     };
 
+    const now = new Date();
+    const targetName = assignee?.fullName || ROLE_VI_LABELS[targetRole] || targetRole;
+    const assignNoteText = payload.note?.trim();
+
     const updated = await this.prisma.incident.update({
       where: { id },
       data: {
         assignedToRole: targetRole,
         assignedToUserId: assignee?.id ?? null,
         workflowStatus: nextStatus,
+        updatedAt: now,
         events: {
           create: {
             actorId: user.id,
             action: `Giao việc xử lý cho ${ROLE_VI_LABELS[targetRole] || targetRole}${assignee ? ` (${assignee.fullName})` : ''}`,
             fromStatus: incident.workflowStatus,
             toStatus: nextStatus,
-            note: payload.note?.trim() || null,
+            note: assignNoteText || null,
+            createdAt: now,
+          },
+        },
+        notifications: {
+          create: {
+            level:
+              incident.severity === IncidentSeverity.RED
+                ? NotificationLevel.RED
+                : NotificationLevel.YELLOW,
+            channel: NotificationChannel.ZALO_OA,
+            recipientRole: targetRole,
+            recipientName: targetName,
+            message: `[GIAO VIỆC] ${incident.code}: ${user.fullName} giao xử lý cho ${targetName}${assignNoteText ? ` — ${assignNoteText}` : ''}.`,
+            sentAt: now,
           },
         },
       },
