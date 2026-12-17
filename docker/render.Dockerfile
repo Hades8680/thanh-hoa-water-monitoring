@@ -36,6 +36,8 @@ COPY docker/render-entrypoint.mjs ./docker/render-entrypoint.mjs
 ENV NODE_ENV=production
 ENV SERVE_STATIC_WEB=true
 ENV PORT=10000
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+ENV SSL_CERT_DIR=/etc/ssl/certs
 ENV NODE_OPTIONS="--max-old-space-size=384 --dns-result-order=ipv4first"
 
 EXPOSE 10000
