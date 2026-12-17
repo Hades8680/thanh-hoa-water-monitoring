@@ -2,15 +2,14 @@
 @import "leaflet/dist/leaflet.css";
 
 @layer base {
-  html {
+  html,
+  body {
     height: 100%;
-    overscroll-behavior-y: none;
+    overflow-x: hidden;
+    overscroll-behavior: none;
   }
 
   body {
-    min-height: 100%;
-    overflow-x: clip;
-    overscroll-behavior-y: none;
     font-family: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #0f172a;
     background-color: #f1f5f9;
