@@ -1,13 +1,12 @@
 # Unified single-container Docker image for free PaaS hosting (Render.com / Koyeb / Railway)
-# Uses Debian Bookworm Slim (glibc + OpenSSL 3.0) with IPv4-first DNS precedence so Prisma's
-# Rust engine connects reliably to dual-stack Neon PostgreSQL on IPv4-only cloud networks.
+# Uses Debian Bookworm Slim (glibc + OpenSSL 3.0) with full RFC 3484 IPv4-first gai.conf
 FROM node:22-bookworm-slim AS base
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates fonts-dejavu-core \
+  && apt-get install -y --no-install-recommends openssl ca-certificates fonts-dejavu-core postgresql-client \
   && rm -rf /var/lib/apt/lists/* \
   && update-ca-certificates \
-  && echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
+  && printf 'precedence ::1/128       50\nprecedence ::/0          40\nprecedence 2002::/16     30\nprecedence ::/96         20\nprecedence ::ffff:0:0/96 100\n' > /etc/gai.conf
 
 RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 WORKDIR /app
