@@ -83,9 +83,9 @@ export function DevicesOpsPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-xs">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">
+          <h1 className="text-base sm:text-lg font-bold text-slate-900">
             Thiết bị quan trắc & Vận hành hệ thống
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -102,7 +102,7 @@ export function DevicesOpsPage() {
               }
               setShowTicketModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 text-xs font-semibold shadow-xs"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2.5 sm:py-2 text-xs font-semibold shadow-xs shrink-0"
           >
             <Plus className="w-4 h-4" /> Tạo ticket bảo trì
           </button>
@@ -111,65 +111,65 @@ export function DevicesOpsPage() {
 
       {/* KPI Strip */}
       {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase text-slate-500 flex justify-between">
-              Tổng thiết bị <Cpu className="w-4 h-4 text-sky-600" />
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs">
+            <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 flex justify-between gap-1">
+              Tổng thiết bị <Cpu className="w-4 h-4 text-sky-600 shrink-0" />
             </div>
-            <div className="text-2xl font-bold tabular-nums mt-2">{summary.totalDevices}</div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1.5 sm:mt-2">{summary.totalDevices}</div>
+            <div className="text-[10px] sm:text-[11px] text-slate-500 mt-1">
               Hoạt động: <b>{summary.activeCount}</b> · Bảo trì: <b>{summary.maintenanceCount}</b>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase text-slate-500 flex justify-between">
-              Mất tín hiệu &gt;30p <WifiOff className="w-4 h-4 text-amber-600" />
+          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs">
+            <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 flex justify-between gap-1">
+              Mất tín hiệu &gt;30p <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
             </div>
-            <div className="text-2xl font-bold tabular-nums mt-2">{summary.signalLossCount}</div>
+            <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1.5 sm:mt-2">{summary.signalLossCount}</div>
             <div className="mt-1">
               <StatusBadge
                 tone={summary.signalLossCount === 0 ? 'GREEN' : 'YELLOW'}
-                label={summary.signalLossCount === 0 ? 'Ổn định' : 'Cần kiểm tra kết nối'}
+                label={summary.signalLossCount === 0 ? 'Ổn định' : 'Cần kiểm tra'}
                 size="xs"
                 icon="wifi-off"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase text-slate-500">Uptime trung bình 30 ngày</div>
-            <div className="text-2xl font-bold tabular-nums mt-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs">
+            <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Uptime 30 ngày</div>
+            <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1.5 sm:mt-2">
               {summary.k5AvgUptime !== null ? `${summary.k5AvgUptime}%` : '—'}
             </div>
             <div className="mt-1">
               <StatusBadge
                 tone={(summary.k5AvgUptime ?? 0) >= 95 ? 'GREEN' : 'YELLOW'}
-                label="Mục tiêu xanh ≥ 95%"
+                label="Mục tiêu ≥ 95%"
                 size="xs"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase text-slate-500 flex justify-between">
-              Thiết bị đo pháp lý còn hạn <ShieldAlert className="w-4 h-4 text-rose-600" />
+          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs">
+            <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 flex justify-between gap-1">
+              Đo pháp lý còn hạn <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
             </div>
-            <div className="text-2xl font-bold tabular-nums mt-2">{summary.k6LegalPercent}%</div>
+            <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1.5 sm:mt-2">{summary.k6LegalPercent}%</div>
             <div className="mt-1">
               <StatusBadge
                 tone={summary.k6LegalStatus}
-                label={summary.k6LegalPercent < 100 ? 'Đỏ (<100% pháp lý)' : 'Đạt 100%'}
+                label={summary.k6LegalPercent < 100 ? '<100% pháp lý' : 'Đạt 100%'}
                 size="xs"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase text-slate-500 flex justify-between">
-              Cảnh báo hiệu chuẩn <CalendarClock className="w-4 h-4 text-amber-600" />
+          <div className="col-span-2 lg:col-span-1 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs">
+            <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 flex justify-between gap-1">
+              Cảnh báo hiệu chuẩn <CalendarClock className="w-4 h-4 text-amber-600 shrink-0" />
             </div>
-            <div className="text-2xl font-bold tabular-nums mt-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1.5 sm:mt-2">
               {summary.expiring30dCount + summary.expiredCount}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
@@ -181,32 +181,162 @@ export function DevicesOpsPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setTab('devices')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition ${
+          className={`px-3.5 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap shrink-0 ${
             tab === 'devices'
               ? 'border-sky-600 text-sky-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          Danh mục thiết bị & Hạn kiểm định ({devices.length})
+          Danh mục thiết bị ({devices.length})
         </button>
         <button
           onClick={() => setTab('tickets')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition ${
+          className={`px-3.5 sm:px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap shrink-0 ${
             tab === 'tickets'
               ? 'border-sky-600 text-sky-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          Ticket bảo trì & sự cố kết nối ({tickets?.length ?? 0})
+          Ticket bảo trì ({tickets?.length ?? 0})
         </button>
       </div>
 
       {/* Tab 1: Device Registry */}
       {tab === 'devices' && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <>
+          {/* Mobile Device Cards (< md) */}
+          <div className="md:hidden space-y-2.5">
+            {isLoading ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
+                Đang tải danh mục thiết bị...
+              </div>
+            ) : (
+              devices.map((d: any) => (
+                <div
+                  key={d.id}
+                  className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-bold text-slate-900 text-sm">{d.serialNumber}</span>
+                        {d.isLegalDevice && (
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-semibold">
+                            Pháp lý
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">{d.model}</div>
+                    </div>
+                    <StatusBadge
+                      tone={
+                        d.status === 'ACTIVE'
+                          ? 'GREEN'
+                          : d.status === 'SIGNAL_LOSS'
+                            ? 'YELLOW'
+                            : 'INFO'
+                      }
+                      label={
+                        d.status === 'ACTIVE'
+                          ? 'Hoạt động'
+                          : d.status === 'SIGNAL_LOSS'
+                            ? `Mất TH (${d.minsSinceHeartbeat ?? '?'}p)`
+                            : 'Bảo trì'
+                      }
+                      size="xs"
+                      icon={d.status === 'SIGNAL_LOSS' ? 'wifi-off' : d.status === 'MAINTENANCE' ? 'wrench' : 'auto'}
+                    />
+                  </div>
+
+                  <div className="rounded-lg bg-slate-50 px-3 py-2 space-y-0.5">
+                    <div className="font-semibold text-slate-800">
+                      {d.station.code} · {d.station.name}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {d.station.plant.utility.name} · {d.station.area.name}
+                    </div>
+                  </div>
+
+                  {d.lastSignalLossReason && (
+                    <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                      Lý do: {d.lastSignalLossReason}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-1.5">
+                      <div className="text-slate-400">Uptime 30 ngày</div>
+                      <div
+                        className={`font-bold text-xs tabular-nums mt-0.5 ${
+                          d.uptimePercent30d >= 95
+                            ? 'text-emerald-700'
+                            : d.uptimePercent30d > 0
+                              ? 'text-amber-700'
+                              : 'text-slate-400'
+                        }`}
+                      >
+                        {d.station.status === 'NO_DATA' ? 'Chưa truyền' : `${d.uptimePercent30d}%`}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-1.5">
+                      <div className="text-slate-400">Hết hạn kiểm định</div>
+                      <div className="font-semibold text-slate-800 tabular-nums mt-0.5">
+                        {formatShortDate(d.calibrationExpiresAt)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                    <div>
+                      {d.calibrationStatus === 'EXPIRED' ? (
+                        <StatusBadge
+                          tone="RED"
+                          label={`Quá hạn ${Math.abs(d.daysUntilCalibration)} ngày`}
+                          size="xs"
+                        />
+                      ) : d.calibrationStatus === 'EXPIRING_30D' ? (
+                        <StatusBadge
+                          tone="YELLOW"
+                          label={`Còn ${d.daysUntilCalibration} ngày`}
+                          size="xs"
+                        />
+                      ) : (
+                        <StatusBadge
+                          tone="GREEN"
+                          label={`Còn ${d.daysUntilCalibration} ngày`}
+                          size="xs"
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setDetailDevice(d)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 active:bg-slate-100"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> Xem
+                      </button>
+                      {user?.role === 'OPERATOR' && (
+                        <button
+                          type="button"
+                          onClick={() => setCalDevice(d)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 active:bg-sky-100"
+                        >
+                          <Wrench className="w-3.5 h-3.5" /> Gia hạn
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Device Table (>= md) */}
+          <div className="hidden md:block rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
@@ -340,6 +470,7 @@ export function DevicesOpsPage() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* Tab 2: Maintenance Tickets */}
@@ -398,13 +529,13 @@ export function DevicesOpsPage() {
 
       {/* Create Ticket Modal */}
       {showTicketModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4">
           <form
             onSubmit={(e: React.FormEvent) => {
               e.preventDefault();
               createTicketMut.mutate(newTicket);
             }}
-            className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3 text-xs"
+            className="bg-white rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-xl space-y-3 text-xs"
           >
             <h3 className="text-sm font-bold text-slate-900">Tạo ticket bảo trì / xử lý kết nối</h3>
             <div>
@@ -485,8 +616,8 @@ export function DevicesOpsPage() {
 
       {/* Renew Calibration Modal */}
       {calDevice && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3 text-xs">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-xl space-y-3 text-xs">
             <h3 className="text-sm font-bold text-slate-900">
               Cập nhật hạn hiệu chuẩn/kiểm định — {calDevice.serialNumber}
             </h3>
@@ -545,11 +676,11 @@ export function DevicesOpsPage() {
       {/* Device Detail Modal */}
       {detailDevice && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setDetailDevice(null)}
         >
           <div
-            className="bg-white rounded-xl max-w-lg w-full p-5 shadow-xl space-y-4 text-xs"
+            className="bg-white rounded-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-xl space-y-4 text-xs"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -575,7 +706,7 @@ export function DevicesOpsPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
                 <div className="text-[10px] uppercase font-semibold text-slate-500">Trạm quan trắc</div>
                 <div className="font-bold text-slate-900 mt-0.5">{detailDevice.station?.code}</div>

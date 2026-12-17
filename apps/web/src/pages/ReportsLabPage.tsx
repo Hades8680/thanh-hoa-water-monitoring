@@ -257,9 +257,9 @@ export function ReportsLabPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">
+          <h1 className="text-base sm:text-lg font-bold text-slate-900">
             Báo cáo định kỳ, Xét nghiệm ngoại kiểm & Đối chiếu dữ liệu
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -268,24 +268,24 @@ export function ReportsLabPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1 bg-slate-100 p-1 rounded-lg text-xs w-full md:w-auto shrink-0">
           {[
             { k: 'lab', label: 'Xét nghiệm Lab', icon: FlaskConical },
-            { k: 'k8', label: `Đối chiếu đa nguồn (${k8Data?.warningCount ?? 0} lệch)`, icon: GitCompareArrows },
+            { k: 'k8', label: `Đối chiếu (${k8Data?.warningCount ?? 0} lệch)`, icon: GitCompareArrows },
             { k: 'export', label: 'Xuất Báo cáo', icon: FileSpreadsheet },
-            { k: 'audit', label: 'Audit Log & Ngưỡng', icon: History },
+            { k: 'audit', label: 'Audit & Ngưỡng', icon: History },
           ].map((t) => {
             const Icon = t.icon;
             return (
               <button
                 key={t.k}
                 onClick={() => setTab(t.k as any)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-bold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-bold transition ${
                   tab === t.k ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {t.label}
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t.label}</span>
               </button>
             );
           })}
@@ -391,7 +391,12 @@ export function ReportsLabPage() {
                         textValue: p.textRule ? valStr : null,
                       });
                       return (
-                        <div key={p.code} className="rounded-lg border border-slate-200 p-2 bg-slate-50/50">
+                        <div
+                          key={p.code}
+                          className={`rounded-lg border border-slate-200 p-2 bg-slate-50/50 ${
+                            p.textRule ? 'col-span-2 sm:col-span-1' : ''
+                          }`}
+                        >
                           <div className="flex items-center justify-between text-[11px] mb-1">
                             <span className="font-semibold text-slate-800 truncate">{p.name}</span>
                             <span
@@ -426,17 +431,17 @@ export function ReportsLabPage() {
                     className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5"
                   />
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 pt-2">
                     <button
                       type="button"
                       disabled={createLabMut.isPending || !effectivePlantId}
                       onClick={() => createLabMut.mutate()}
-                      className="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 font-semibold disabled:opacity-50"
+                      className="w-full sm:w-auto rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-4 py-2.5 sm:py-2 font-semibold disabled:opacity-50 text-center"
                     >
                       {createLabMut.isPending ? 'Đang lưu...' : 'Lưu kết quả xét nghiệm'}
                     </button>
 
-                    <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 font-semibold text-slate-700 cursor-pointer">
+                    <label className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2.5 sm:py-2 font-semibold text-slate-700 cursor-pointer">
                       <Upload className="w-3.5 h-3.5 text-sky-600" />
                       Import Excel (.xlsx)
                       <input
@@ -514,26 +519,79 @@ export function ReportsLabPage() {
             cảnh báo khi độ lệch tuyệt đối vượt quá <b>2 lần sai số kỹ thuật thiết bị</b>.
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-[11px] font-bold uppercase text-slate-500">Tổng cặp đối chiếu (7 ngày)</div>
-              <div className="text-2xl font-bold tabular-nums mt-1">{k8Data?.totalCompared ?? 0}</div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
+            <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
+              <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Tổng cặp đối chiếu (7 ngày)</div>
+              <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1">{k8Data?.totalCompared ?? 0}</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-[11px] font-bold uppercase text-slate-500">Số điểm lệch &gt;2× sai số</div>
-              <div className="text-2xl font-bold tabular-nums text-amber-700 mt-1">
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
+              <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Điểm lệch &gt;2× sai số</div>
+              <div className="text-xl sm:text-2xl font-bold tabular-nums text-amber-700 mt-1">
                 {k8Data?.warningCount ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-[11px] font-bold uppercase text-slate-500">Tỷ lệ cảnh báo lệch</div>
-              <div className="text-2xl font-bold tabular-nums mt-1">
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
+              <div className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Tỷ lệ cảnh báo lệch</div>
+              <div className="text-xl sm:text-2xl font-bold tabular-nums mt-1">
                 {k8Data?.warningRatePercent ?? 0}%
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+          {/* Mobile K8 Cards (< md) */}
+          <div className="md:hidden space-y-2.5">
+            {(k8Data?.items ?? []).map((row: any) => (
+              <div
+                key={row.id}
+                className={`rounded-xl border p-3.5 shadow-xs space-y-2 text-xs ${
+                  row.isWarning ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-white'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900">
+                      {row.stationCode} · {row.parameterName}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">{row.utilityName}</div>
+                  </div>
+                  <StatusBadge
+                    tone={row.isWarning ? 'YELLOW' : 'GREEN'}
+                    label={row.isWarning ? 'Lệch > 2×' : 'Trong sai số'}
+                    size="xs"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-center">
+                  <div className="rounded-lg bg-white border border-slate-200/80 px-2 py-1.5">
+                    <div className="text-[10px] text-slate-400">IoT độc lập</div>
+                    <div className="font-bold tabular-nums text-slate-900 mt-0.5">
+                      {row.independentIotValue} {row.unit !== '–' ? row.unit : ''}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-white border border-slate-200/80 px-2 py-1.5">
+                    <div className="text-[10px] text-slate-400">SCADA tự BC</div>
+                    <div className="font-semibold tabular-nums text-slate-800 mt-0.5">
+                      {row.selfReportedScadaValue} {row.unit !== '–' ? row.unit : ''}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-white border border-slate-200/80 px-2 py-1.5">
+                    <div className="text-[10px] text-slate-400">Ngoại kiểm</div>
+                    <div className="font-semibold tabular-nums text-sky-700 mt-0.5">
+                      {row.externalLabValue !== null ? row.externalLabValue : '—'}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 tabular-nums">
+                  <span>
+                    Độ lệch: <b className="text-slate-800">{row.absDiff}</b> / ≤ {row.allowedLimit ?? '—'}
+                  </span>
+                  <span>{formatDateTime(row.measuredAt)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop K8 Table (>= md) */}
+          <div className="hidden md:block rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
@@ -599,44 +657,46 @@ export function ReportsLabPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
                 <select
                   value={periodType}
                   onChange={(e) => setPeriodType(e.target.value as any)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"
+                  className="w-full sm:w-auto rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"
                 >
                   <option value="week">Báo cáo Tuần (7 ngày)</option>
                   <option value="month">Báo cáo Tháng (30 ngày)</option>
                   <option value="quarter">Báo cáo Quý (90 ngày)</option>
                 </select>
-                <button
-                  disabled={downloading !== null}
-                  onClick={() =>
-                    downloadFile(
-                      `/reports/export/excel?periodType=${periodType}`,
-                      `bao-cao-nuoc-sach-thanh-hoa-${periodType}.xlsx`,
-                      'excel',
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-semibold"
-                >
-                  <FileSpreadsheet className="w-4 h-4" />
-                  {downloading === 'excel' ? 'Đang xuất...' : 'Xuất Excel (.xlsx)'}
-                </button>
-                <button
-                  disabled={downloading !== null}
-                  onClick={() =>
-                    downloadFile(
-                      `/reports/export/pdf?periodType=${periodType}`,
-                      `bao-cao-nuoc-sach-thanh-hoa-${periodType}.pdf`,
-                      'pdf',
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-semibold"
-                >
-                  <FileText className="w-4 h-4" />
-                  {downloading === 'pdf' ? 'Đang xuất...' : 'Xuất PDF (.pdf)'}
-                </button>
+                <div className="grid grid-cols-2 sm:flex gap-2">
+                  <button
+                    disabled={downloading !== null}
+                    onClick={() =>
+                      downloadFile(
+                        `/reports/export/excel?periodType=${periodType}`,
+                        `bao-cao-nuoc-sach-thanh-hoa-${periodType}.xlsx`,
+                        'excel',
+                      )
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 sm:py-2 text-xs font-semibold"
+                  >
+                    <FileSpreadsheet className="w-4 h-4 shrink-0" />
+                    {downloading === 'excel' ? 'Đang xuất...' : 'Xuất Excel'}
+                  </button>
+                  <button
+                    disabled={downloading !== null}
+                    onClick={() =>
+                      downloadFile(
+                        `/reports/export/pdf?periodType=${periodType}`,
+                        `bao-cao-nuoc-sach-thanh-hoa-${periodType}.pdf`,
+                        'pdf',
+                      )
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 sm:py-2 text-xs font-semibold"
+                  >
+                    <FileText className="w-4 h-4 shrink-0" />
+                    {downloading === 'pdf' ? 'Đang xuất...' : 'Xuất PDF'}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -681,7 +741,10 @@ export function ReportsLabPage() {
             </div>
             <div className="divide-y divide-slate-100 text-xs">
               {(followUps ?? []).map((fu: any) => (
-                <div key={fu.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                <div
+                  key={fu.id}
+                  className="px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
                   <div>
                     <div className="font-semibold text-slate-900">{fu.title}</div>
                     <div className="text-[11px] text-slate-500">
@@ -724,11 +787,11 @@ export function ReportsLabPage() {
               <span className="font-bold text-slate-800">
                 Nhật ký kiểm toán thao tác nhạy cảm (Audit Log)
               </span>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                 <select
                   value={auditActionFilter}
                   onChange={(e) => setAuditActionFilter(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium"
+                  className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 sm:py-1 text-[11px] font-medium"
                 >
                   <option value="">Tất cả thao tác</option>
                   {sortedAuditActionEntries.map(([k, lbl]) => (
@@ -740,7 +803,7 @@ export function ReportsLabPage() {
                 <select
                   value={auditSort}
                   onChange={(e) => setAuditSort(e.target.value as any)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium"
+                  className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 sm:py-1 text-[11px] font-medium"
                 >
                   <option value="newest">Sắp xếp: Mới nhất</option>
                   <option value="oldest">Sắp xếp: Cũ nhất</option>
@@ -838,7 +901,7 @@ export function ReportsLabPage() {
       {/* Edit Draft Threshold Modal */}
       {editingParam && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setEditingParam(null)}
         >
           <form
@@ -847,7 +910,7 @@ export function ReportsLabPage() {
               e.preventDefault();
               updateParamMut.mutate();
             }}
-            className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3 text-xs"
+            className="bg-white rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-xl space-y-3 text-xs"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 className="text-sm font-bold text-slate-900">
@@ -861,7 +924,7 @@ export function ReportsLabPage() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Ngưỡng dưới (Min)</label>
                 <input
@@ -885,7 +948,7 @@ export function ReportsLabPage() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Nhãn ngưỡng hiển thị</label>
                 <input

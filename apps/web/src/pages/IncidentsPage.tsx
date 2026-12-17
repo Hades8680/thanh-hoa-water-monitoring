@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowLeft,
   Bell,
   CalendarCheck,
   CheckCircle2,
@@ -157,7 +158,19 @@ export function IncidentsPage() {
   });
 
   const { user } = useAuth();
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const detailRef = useRef<HTMLDivElement | null>(null);
   const queryClient = useQueryClient();
+
+  const handleSelectIncident = (id: string) => {
+    setSelectedId(id);
+    setSearchParams({ id });
+    if (typeof window !== 'undefined' && window.innerWidth < 1280) {
+      setTimeout(() => {
+        detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+  };
 
   const { data: listData, isLoading } = useQuery({
     queryKey: ['incidents-list', severityFilter, statusFilter, searchQuery],
@@ -322,9 +335,9 @@ export function IncidentsPage() {
   return (
     <div className="space-y-5">
       {/* Header & Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-xs">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">
+          <h1 className="text-base sm:text-lg font-bold text-slate-900">
             Quản lý sự cố, cảnh báo & Phản ánh người dân
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -333,10 +346,10 @@ export function IncidentsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg self-start">
+        <div className="grid grid-cols-2 md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg w-full md:w-auto shrink-0">
           <button
             onClick={() => setActiveTab('incidents')}
-            className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${
+            className={`px-3 py-2 md:py-1.5 rounded-md text-xs font-bold text-center transition ${
               activeTab === 'incidents' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600'
             }`}
           >
@@ -344,20 +357,20 @@ export function IncidentsPage() {
           </button>
           <button
             onClick={() => setActiveTab('complaints')}
-            className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${
+            className={`px-3 py-2 md:py-1.5 rounded-md text-xs font-bold text-center transition ${
               activeTab === 'complaints' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600'
             }`}
           >
-            Phản ánh người dân ({complaints?.length ?? 0})
+            Phản ánh ({complaints?.length ?? 0})
           </button>
         </div>
       </div>
 
       {/* TAB 1: INCIDENTS */}
       {activeTab === 'incidents' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
           {/* Left: Incident List */}
-          <div className="xl:col-span-5 space-y-3">
+          <div ref={listRef} className="scroll-mt-16 xl:col-span-5 space-y-3">
             <div className="space-y-2 bg-white p-3 rounded-xl border border-slate-200 text-xs">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -366,14 +379,14 @@ export function IncidentsPage() {
                   placeholder="Tìm theo mã sự cố, đơn vị cấp nước, nội dung..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 pl-8 pr-3 py-1.5 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 pl-8 pr-3 py-2 sm:py-1.5 focus:border-sky-500 focus:outline-none"
                 />
               </div>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <select
                   value={severityFilter}
                   onChange={(e) => setSeverityFilter(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 sm:py-1.5 bg-white"
                 >
                   <option value="">Tất cả mức độ</option>
                   <option value="RED">Mức Đỏ (Nghiêm trọng)</option>
@@ -382,7 +395,7 @@ export function IncidentsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 sm:py-1.5 bg-white"
                 >
                   <option value="">Tất cả trạng thái</option>
                   {Object.entries(WORKFLOW_STATUS_LABELS).map(([k, lbl]) => (
@@ -394,7 +407,7 @@ export function IncidentsPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white shadow-xs divide-y divide-slate-100 max-h-[700px] overflow-y-auto">
+            <div className="rounded-xl border border-slate-200 bg-white shadow-xs divide-y divide-slate-100 max-h-[380px] xl:max-h-[700px] overflow-y-auto">
               {isLoading ? (
                 <div className="p-8 text-center text-xs text-slate-400">Đang tải danh sách sự cố...</div>
               ) : (listData?.items ?? []).length === 0 ? (
@@ -404,11 +417,8 @@ export function IncidentsPage() {
                   <button
                     key={inc.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedId(inc.id);
-                      setSearchParams({ id: inc.id });
-                    }}
-                    className={`w-full text-left p-4 hover:bg-sky-50/50 transition block ${
+                    onClick={() => handleSelectIncident(inc.id)}
+                    className={`w-full text-left p-3.5 sm:p-4 hover:bg-sky-50/50 active:bg-sky-100/60 transition block ${
                       selectedId === inc.id ? 'bg-sky-50/80 border-l-4 border-l-sky-600' : ''
                     }`}
                   >
@@ -451,13 +461,22 @@ export function IncidentsPage() {
           </div>
 
           {/* Right: Incident Detail & Workflow Controls */}
-          <div className="xl:col-span-7">
+          <div ref={detailRef} className="scroll-mt-16 xl:col-span-7">
             {!detail ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
-                Chọn một hồ sơ sự cố ở danh sách bên trái để xem chi tiết & thao tác xử lý.
+              <div className="rounded-xl border border-slate-200 bg-white p-8 sm:p-10 text-center text-xs text-slate-500">
+                Chọn một hồ sơ sự cố ở danh sách để xem chi tiết & thao tác xử lý.
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-5">
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-xs space-y-4 sm:space-y-5">
+                {/* Mobile quick back-to-list button */}
+                <button
+                  type="button"
+                  onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  className="xl:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Quay lại danh sách sự cố
+                </button>
+
                 {/* Incident Header */}
                 <div className="border-b border-slate-100 pb-4 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -489,8 +508,8 @@ export function IncidentsPage() {
                     })()}
                   </div>
 
-                  {/* 5-step Visual Workflow Stepper */}
-                  <div className="grid grid-cols-5 gap-1.5 pt-1">
+                  {/* 5-step Visual Workflow Stepper — horizontally scrollable on narrow phones */}
+                  <div className="flex sm:grid sm:grid-cols-5 gap-1.5 pt-1 pb-0.5 overflow-x-auto no-scrollbar">
                     {WORKFLOW_STEPS.map((st, idx) => {
                       const currentIdx = WORKFLOW_STEPS.findIndex(
                         (s) => s.key === detail.workflowStatus,
@@ -500,7 +519,7 @@ export function IncidentsPage() {
                       return (
                         <div
                           key={st.key}
-                          className={`rounded-lg px-2 py-1.5 text-center text-[11px] font-semibold border transition ${
+                          className={`rounded-lg px-2.5 sm:px-2 py-1.5 text-center text-[11px] font-semibold border transition whitespace-nowrap shrink-0 ${
                             isDone
                               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                               : isCurrent
@@ -720,11 +739,11 @@ export function IncidentsPage() {
                           onChange={(e) => setVerificationEvidence(e.target.value)}
                           className="w-full rounded-lg border border-slate-300 px-3 py-2"
                         />
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-2">
                           <button
                             onClick={() => progressMut.mutate('IN_PROGRESS' as IncidentWorkflowStatus)}
                             disabled={progressMut.isPending}
-                            className="rounded-lg border border-sky-300 bg-sky-50 text-sky-800 px-3 py-1.5 font-semibold hover:bg-sky-100"
+                            className="w-full sm:w-auto rounded-lg border border-sky-300 bg-sky-50 text-sky-800 px-3.5 py-2.5 sm:py-1.5 font-semibold hover:bg-sky-100"
                           >
                             Lưu giải trình (Đang xử lý)
                           </button>
@@ -733,7 +752,7 @@ export function IncidentsPage() {
                               progressMut.mutate('PENDING_VERIFICATION' as IncidentWorkflowStatus)
                             }
                             disabled={progressMut.isPending}
-                            className="rounded-lg bg-sky-600 text-white px-3 py-1.5 font-semibold hover:bg-sky-700"
+                            className="w-full sm:w-auto rounded-lg bg-sky-600 text-white px-3.5 py-2.5 sm:py-1.5 font-semibold hover:bg-sky-700"
                           >
                             Chuyển Chờ xác minh
                           </button>
@@ -773,7 +792,7 @@ export function IncidentsPage() {
                             Nhập căn cứ xác minh (tối thiểu 5 ký tự) rồi bấm nút xác nhận bên dưới.
                           </div>
                         )}
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -787,7 +806,7 @@ export function IncidentsPage() {
                               verifyCloseMut.mutate(true);
                             }}
                             disabled={verifyCloseMut.isPending}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 font-semibold disabled:opacity-50"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 sm:py-1.5 font-semibold disabled:opacity-50"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" /> Xác minh ĐẠT & Đóng sự cố
                           </button>
@@ -804,7 +823,7 @@ export function IncidentsPage() {
                               verifyCloseMut.mutate(false);
                             }}
                             disabled={verifyCloseMut.isPending}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 px-3.5 py-1.5 font-semibold disabled:opacity-50"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 px-3.5 py-2.5 sm:py-1.5 font-semibold disabled:opacity-50"
                           >
                             <XCircle className="w-3.5 h-3.5" /> Chưa đạt — Trả lại Đang xử lý
                           </button>
@@ -943,7 +962,7 @@ export function IncidentsPage() {
       {/* TAB 2: CITIZEN COMPLAINTS (K9) */}
       {activeTab === 'complaints' && (
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="text-xs text-slate-500">
               Tổng hợp phản ánh chất lượng nước qua Đường dây nóng, Zalo OA, Tổng đài 1022
             </div>
@@ -957,7 +976,7 @@ export function IncidentsPage() {
                   }));
                   setShowComplaintModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 text-xs font-semibold"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2.5 sm:py-2 text-xs font-semibold shrink-0"
               >
                 <Plus className="w-4 h-4" /> Ghi nhận phản ánh
               </button>
@@ -1042,16 +1061,16 @@ export function IncidentsPage() {
 
       {/* Create Complaint Modal */}
       {showComplaintModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4">
           <form
             onSubmit={(e: React.FormEvent) => {
               e.preventDefault();
               createComplaintMut.mutate(complaintForm);
             }}
-            className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3 text-xs"
+            className="bg-white rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-xl space-y-3 text-xs"
           >
             <h3 className="text-sm font-bold text-slate-900">Ghi nhận phản ánh người dân</h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className="block font-semibold mb-1">Kênh tiếp nhận</label>
                 <select
@@ -1091,7 +1110,7 @@ export function IncidentsPage() {
                 className="w-full rounded-lg border border-slate-300 px-2.5 py-2 tabular-nums"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 required
                 placeholder="Họ tên người dân"

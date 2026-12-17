@@ -192,8 +192,12 @@ export function ThanhHoaMap({
       for (const st of stations) {
         const color = STATUS_COLOR[st.qualityStatus] || STATUS_COLOR.NO_DATA;
         const isSelected = selectedStationId === st.id;
+        const isTouch =
+          typeof window !== 'undefined' &&
+          ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+        const touchBonus = isTouch ? 2.5 : 0;
         const marker = L.circleMarker([st.lat, st.lng], {
-          radius: isSelected ? 11 : st.qualityStatus === 'RED' ? 9 : 7.5,
+          radius: (isSelected ? 11 : st.qualityStatus === 'RED' ? 9 : 7.5) + touchBonus,
           fillColor: color,
           color: isSelected ? '#0f172a' : '#ffffff',
           weight: isSelected ? 3 : 2,
@@ -238,7 +242,7 @@ export function ThanhHoaMap({
   return (
     <div className={`relative w-full overflow-hidden rounded-xl border border-slate-200 ${heightClass}`}>
       <div ref={containerRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap gap-1.5 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur">
+      <div className="pointer-events-none absolute bottom-6 sm:bottom-3 left-2 sm:left-3 z-[400] flex flex-wrap gap-x-2 gap-y-1 rounded-lg border border-slate-200 bg-white/95 px-2 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur max-w-[calc(100%-16px)]">
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Đạt chuẩn
         </span>

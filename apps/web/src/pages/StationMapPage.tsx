@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -53,6 +53,7 @@ export function StationMapPage() {
   const [flagReason, setFlagReason] = useState('');
 
   const { user } = useAuth();
+  const detailRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -96,9 +97,14 @@ export function StationMapPage() {
     statusFilter === 'ALL' ? true : s.qualityStatus === statusFilter,
   );
 
-  const handleSelect = (id: string) => {
+  const handleSelect = (id: string, scrollOnMobile = false) => {
     setSelectedStationId(id);
     setSearchParams({ stationId: id });
+    if (scrollOnMobile && typeof window !== 'undefined' && window.innerWidth < 1280) {
+      setTimeout(() => {
+        detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
   };
 
   const renderParamChart = (
@@ -178,9 +184,9 @@ export function StationMapPage() {
   return (
     <div className="space-y-5">
       {/* Top Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-xs">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">
+          <h1 className="text-base sm:text-lg font-bold text-slate-900">
             Bản đồ giám sát & chi tiết trạm quan trắc
           </h1>
           <p className="text-xs text-slate-500">
@@ -189,10 +195,10 @@ export function StationMapPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="inline-flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-1.5">
-            <Layers className="w-3.5 h-3.5 text-sky-600" />
-            <label className="inline-flex items-center gap-1 cursor-pointer">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 sm:py-1.5">
+            <Layers className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showPlants}
@@ -200,7 +206,7 @@ export function StationMapPage() {
               />
               Nhà máy
             </label>
-            <label className="inline-flex items-center gap-1 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showZones}
@@ -208,7 +214,7 @@ export function StationMapPage() {
               />
               Vùng phục vụ
             </label>
-            <label className="inline-flex items-center gap-1 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showStations}
@@ -221,7 +227,7 @@ export function StationMapPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium"
+            className="w-full sm:w-auto rounded-lg border border-slate-300 px-2.5 py-2 sm:py-1.5 text-xs bg-white font-medium"
           >
             <option value="ALL">Tất cả trạng thái ({mapData?.stations?.length ?? 0})</option>
             <option value="RED">Vượt ngưỡng / Đỏ</option>
@@ -233,7 +239,7 @@ export function StationMapPage() {
       </div>
 
       {/* Main Split: Map + Station List on Left, Rich Detail on Right */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
         <div className="xl:col-span-5 space-y-4">
           <ThanhHoaMap
             stations={filteredStations}
@@ -243,16 +249,16 @@ export function StationMapPage() {
             showZones={showZones}
             showStations={showStations}
             selectedStationId={selectedStationId}
-            onSelectStation={handleSelect}
-            heightClass="h-[380px]"
+            onSelectStation={(id) => handleSelect(id, true)}
+            heightClass="h-[270px] sm:h-[380px]"
           />
 
           {/* Compact clickable station list */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-slate-100 text-xs font-bold text-slate-800 bg-slate-50">
+            <div className="px-3.5 sm:px-4 py-2.5 border-b border-slate-100 text-xs font-bold text-slate-800 bg-slate-50">
               Danh sách trạm trong phạm vi ({filteredStations.length})
             </div>
-            <div className="divide-y divide-slate-100 max-h-[340px] overflow-y-auto">
+            <div className="divide-y divide-slate-100 max-h-[280px] sm:max-h-[340px] overflow-y-auto">
               {mapLoading ? (
                 <div className="p-6 text-center text-xs text-slate-400">Đang tải danh sách trạm...</div>
               ) : (
@@ -260,8 +266,8 @@ export function StationMapPage() {
                   <button
                     key={st.id}
                     type="button"
-                    onClick={() => handleSelect(st.id)}
-                    className={`w-full text-left px-4 py-3 hover:bg-sky-50/50 transition flex items-center justify-between gap-2 ${
+                    onClick={() => handleSelect(st.id, true)}
+                    className={`w-full text-left px-3.5 sm:px-4 py-3 hover:bg-sky-50/50 active:bg-sky-100/60 transition flex items-center justify-between gap-2 ${
                       selectedStationId === st.id ? 'bg-sky-50 border-l-4 border-l-sky-600' : ''
                     }`}
                   >
@@ -287,15 +293,15 @@ export function StationMapPage() {
         </div>
 
         {/* Station Detail Panel */}
-        <div className="xl:col-span-7 space-y-4">
+        <div ref={detailRef} className="scroll-mt-16 xl:col-span-7 space-y-4">
           {detailLoading || !detail ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-slate-200 bg-white p-8 sm:p-10 text-center text-xs text-slate-500">
               Chọn một trạm trên bản đồ hoặc danh sách để xem chi tiết thông số, QA/QC và cảnh báo.
             </div>
           ) : (
             <>
               {/* Station Header Card */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -344,18 +350,18 @@ export function StationMapPage() {
                 </div>
 
                 {/* Sub-tabs + Range */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                  <div className="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+                  <div className="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs overflow-x-auto no-scrollbar max-w-full">
                     {[
-                      { k: 'charts', label: 'Biểu đồ 3 thông số IoT' },
-                      { k: 'qaqc', label: `Bản ghi gốc & QA/QC (${detail.recentRawRecords.length})` },
-                      { k: 'alerts', label: `10 cảnh báo (${detail.recentAlerts.length})` },
-                      { k: 'lab', label: `10 mẫu lab (${detail.recentLabSamples.length})` },
+                      { k: 'charts', label: 'Biểu đồ IoT' },
+                      { k: 'qaqc', label: `QA/QC (${detail.recentRawRecords.length})` },
+                      { k: 'alerts', label: `Cảnh báo (${detail.recentAlerts.length})` },
+                      { k: 'lab', label: `Mẫu lab (${detail.recentLabSamples.length})` },
                     ].map((t) => (
                       <button
                         key={t.k}
                         onClick={() => setSubTab(t.k as any)}
-                        className={`px-2.5 py-1.5 rounded-md font-semibold transition ${
+                        className={`px-3 py-1.5 rounded-md font-semibold transition whitespace-nowrap shrink-0 ${
                           subTab === t.k ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600'
                         }`}
                       >
@@ -364,13 +370,13 @@ export function StationMapPage() {
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-1 text-xs">
+                  <div className="flex items-center gap-1 text-xs self-end sm:self-auto shrink-0">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
                     {(['24h', '7d', '30d'] as const).map((r) => (
                       <button
                         key={r}
                         onClick={() => setRange(r)}
-                        className={`px-2 py-1 rounded font-semibold ${
+                        className={`px-2.5 py-1.5 sm:py-1 rounded font-semibold ${
                           range === r
                             ? 'bg-sky-600 text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -402,7 +408,62 @@ export function StationMapPage() {
                       Audit Log
                     </div>
                   </div>
-                  <div className="overflow-x-auto max-h-[500px]">
+                  {/* Mobile QA/QC Cards (< md) */}
+                  <div className="md:hidden divide-y divide-slate-100 max-h-[520px] overflow-y-auto text-xs">
+                    {detail.recentRawRecords.map((rec: any) => (
+                      <div key={rec.id} className="p-3.5 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-slate-900">
+                              {getParameterLabel(rec.parameterCode)}
+                            </div>
+                            <div className="text-[11px] text-slate-500 tabular-nums">
+                              Đo: {formatDateTime(rec.measuredAt)}
+                            </div>
+                          </div>
+                          <div className="text-right tabular-nums">
+                            <div
+                              className={`text-sm font-bold ${rec.isCompliant ? 'text-slate-900' : 'text-rose-600'}`}
+                            >
+                              {rec.rawValue} {rec.unit !== '–' ? rec.unit : ''}
+                            </div>
+                            <div className="text-[10px] text-slate-400">
+                              Ngưỡng: {rec.appliedThresholdText}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <StatusBadge
+                            tone={rec.qaqcStatus === 'VALID' ? 'GREEN' : 'YELLOW'}
+                            label={QAQC_LABELS[rec.qaqcStatus as QaqcStatus] || rec.qaqcStatus}
+                            size="xs"
+                          />
+                          {user?.roleMeta.canFlagQaqc ? (
+                            <button
+                              onClick={() => {
+                                setFlaggingRec(rec);
+                                setFlagStatus(rec.qaqcStatus);
+                                setFlagReason('');
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 active:bg-amber-100"
+                            >
+                              <Flag className="w-3 h-3" /> Gắn cờ QA/QC
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">Chỉ ĐV vận hành</span>
+                          )}
+                        </div>
+                        {rec.flagLogs?.length > 0 && (
+                          <div className="text-[11px] text-slate-500 bg-slate-50 rounded px-2 py-1">
+                            Lý do: {rec.flagLogs[0].reason} ({rec.flagLogs[0].flaggedBy?.fullName})
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop QA/QC Table (>= md) */}
+                  <div className="hidden md:block overflow-x-auto max-h-[500px]">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead className="bg-slate-50 sticky top-0 border-b border-slate-200 text-[11px] text-slate-600">
                         <tr>
@@ -524,8 +585,8 @@ export function StationMapPage() {
                   ) : (
                     detail.recentLabSamples.map((ls: any) => (
                       <div key={ls.id} className="p-4 space-y-2 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <FlaskConical className="w-4 h-4 text-sky-600" />
                             <span className="font-bold text-slate-900">{ls.sampleCode}</span>
                             <StatusBadge
@@ -570,8 +631,8 @@ export function StationMapPage() {
 
       {/* QA/QC Flag Modal */}
       {flaggingRec && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-xl space-y-4">
             <h3 className="text-sm font-bold text-slate-900">
               Gắn cờ QA/QC cho bản ghi đo gốc (không thay đổi giá trị đo)
             </h3>

@@ -70,30 +70,30 @@ export function OverviewPage() {
   const { kpis, mapStations, openAlerts, trend30Days, bottom5Utilities } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header & Period Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-xs">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">
+          <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
             {user?.role === 'UTILITY' && user.utilityName
               ? `Tổng quan chất lượng nước sạch — ${user.utilityName}`
               : user?.role === 'AREA_OFFICER' && user.areaName
                 ? `Tổng quan chất lượng nước sạch — ${user.areaName}`
                 : 'Tổng quan giám sát chất lượng nước sạch Thanh Hóa'}
           </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-sky-600" />
-              Cập nhật bảng điều khiển: <b className="text-slate-700">{formatDateTime(data.updatedAt)}</b>
+              <Clock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              Cập nhật: <b className="text-slate-700">{formatDateTime(data.updatedAt)}</b>
             </span>
             <span>
-              Dữ liệu trạm gần nhất:{' '}
+              Dữ liệu trạm:{' '}
               <b className="text-slate-700">{formatDateTime(data.latestDataReceivedAt)}</b>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+        <div className="grid grid-cols-4 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-lg w-full sm:w-auto shrink-0">
           {(
             [
               { key: '24h', label: '24 giờ' },
@@ -105,7 +105,7 @@ export function OverviewPage() {
             <button
               key={opt.key}
               onClick={() => setPeriod(opt.key)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${
+              className={`px-2 sm:px-3 py-2 sm:py-1.5 rounded-md text-xs font-semibold text-center transition ${
                 period === opt.key
                   ? 'bg-white text-sky-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -117,29 +117,29 @@ export function OverviewPage() {
         </div>
       </div>
 
-      {/* 6 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      {/* 6 KPI Cards — 2-column grid on mobile for quick above-the-fold scanning */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-4">
         {/* K1 WQCI */}
         <button
           type="button"
           onClick={() => navigate('/stations')}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between"
+          className="text-left rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs hover:border-sky-400 active:scale-[0.99] hover:shadow-md transition flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 leading-tight">
               Chỉ số WQCI
             </span>
-            <Activity className="w-4 h-4 text-sky-600" />
+            <Activity className="w-4 h-4 text-sky-600 shrink-0" />
           </div>
-          <div className="my-2">
-            <div className="text-2xl font-bold tabular-nums text-slate-900">
+          <div className="my-1.5 sm:my-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
               {kpis.k1.value !== null ? `${kpis.k1.value}%` : 'Không đủ DL'}
             </div>
             <div className="mt-1">
               <QualityTrafficBadge status={kpis.k1.status} />
             </div>
           </div>
-          <div className="text-[11px] text-slate-500 leading-snug">
+          <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">
             {formatNumber(kpis.k1.validRecords)} bản ghi hợp lệ
             {kpis.k1.excludedRecords > 0 && (
               <span className="text-amber-700"> · loại {kpis.k1.excludedRecords} QA/QC</span>
@@ -151,23 +151,23 @@ export function OverviewPage() {
         <button
           type="button"
           onClick={() => navigate('/stations')}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between"
+          className="text-left rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs hover:border-sky-400 active:scale-[0.99] hover:shadow-md transition flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 leading-tight">
               Dân số đạt chuẩn
             </span>
-            <Users className="w-4 h-4 text-emerald-600" />
+            <Users className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
-          <div className="my-2">
-            <div className="text-2xl font-bold tabular-nums text-slate-900">
+          <div className="my-1.5 sm:my-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
               {kpis.k2.value !== null ? `${kpis.k2.value}%` : 'Không đủ DL'}
             </div>
             <div className="mt-1 flex flex-wrap gap-1">
               <StatusBadge tone="INFO" label="Ước tính" size="xs" icon="none" />
             </div>
           </div>
-          <div className="text-[11px] text-slate-500 tabular-nums">
+          <div className="text-[10px] sm:text-[11px] text-slate-500 tabular-nums leading-snug">
             {formatNumber(kpis.k2.greenPopulation)} / {formatNumber(kpis.k2.totalPopulation)} dân
           </div>
         </button>
@@ -176,16 +176,16 @@ export function OverviewPage() {
         <button
           type="button"
           onClick={() => navigate('/incidents')}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-rose-400 hover:shadow-md transition flex flex-col justify-between"
+          className="text-left rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs hover:border-rose-400 active:scale-[0.99] hover:shadow-md transition flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              Vượt ngưỡng đang mở
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 leading-tight">
+              Vượt ngưỡng mở
             </span>
-            <AlertOctagon className="w-4 h-4 text-rose-600" />
+            <AlertOctagon className="w-4 h-4 text-rose-600 shrink-0" />
           </div>
-          <div className="my-2">
-            <div className="text-2xl font-bold tabular-nums text-slate-900">{kpis.k3.value}</div>
+          <div className="my-1.5 sm:my-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">{kpis.k3.value}</div>
             <div className="mt-1">
               <StatusBadge
                 tone={kpis.k3.value === 0 ? 'GREEN' : 'RED'}
@@ -194,7 +194,7 @@ export function OverviewPage() {
               />
             </div>
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">
             Tổng {kpis.k3.totalOpenAlerts} sự kiện đang theo dõi
           </div>
         </button>
@@ -203,16 +203,16 @@ export function OverviewPage() {
         <button
           type="button"
           onClick={() => navigate(canAccessScreen('M4') ? '/devices' : '/stations')}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-sky-400 hover:shadow-md transition flex flex-col justify-between"
+          className="text-left rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs hover:border-sky-400 active:scale-[0.99] hover:shadow-md transition flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              Tỷ lệ hoạt động trạm
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 leading-tight">
+              Hoạt động trạm
             </span>
-            <Cpu className="w-4 h-4 text-sky-600" />
+            <Cpu className="w-4 h-4 text-sky-600 shrink-0" />
           </div>
-          <div className="my-2">
-            <div className="text-2xl font-bold tabular-nums text-slate-900">
+          <div className="my-1.5 sm:my-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
               {kpis.k5.value !== null ? `${kpis.k5.value}%` : 'Không đủ DL'}
             </div>
             <div className="mt-1">
@@ -223,7 +223,7 @@ export function OverviewPage() {
               />
             </div>
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">
             {kpis.k5.onlineStations}/{kpis.k5.totalStations} online · {kpis.k5.signalLossStations} mất tín hiệu
           </div>
         </button>
@@ -232,18 +232,18 @@ export function OverviewPage() {
         <button
           type="button"
           onClick={() => navigate(canAccessScreen('M2') ? '/utilities' : '/incidents')}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-rose-400 hover:shadow-md transition flex flex-col justify-between"
+          className="text-left rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs hover:border-rose-400 active:scale-[0.99] hover:shadow-md transition flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              Đơn vị vi phạm / lỗi
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 leading-tight">
+              Đơn vị vi phạm
             </span>
-            <ShieldAlert className="w-4 h-4 text-rose-600" />
+            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
           </div>
-          <div className="my-2">
-            <div className="text-2xl font-bold tabular-nums text-slate-900">
+          <div className="my-1.5 sm:my-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
               {kpis.violatingUtilities.value}
-              <span className="text-sm font-normal text-slate-400">
+              <span className="text-xs sm:text-sm font-normal text-slate-400">
                 /{kpis.violatingUtilities.totalUtilities}
               </span>
             </div>
@@ -255,7 +255,7 @@ export function OverviewPage() {
               />
             </div>
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">
             Vượt ngưỡng, trễ nghĩa vụ hoặc lệch dữ liệu
           </div>
         </button>
@@ -264,16 +264,16 @@ export function OverviewPage() {
         <button
           type="button"
           onClick={() => navigate('/incidents?tab=complaints')}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-400 hover:shadow-md transition flex flex-col justify-between"
+          className="text-left rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs hover:border-amber-400 active:scale-[0.99] hover:shadow-md transition flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              Phản ánh người dân
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 leading-tight">
+              Phản ánh dân
             </span>
-            <MessageSquareWarning className="w-4 h-4 text-amber-600" />
+            <MessageSquareWarning className="w-4 h-4 text-amber-600 shrink-0" />
           </div>
-          <div className="my-2">
-            <div className="text-2xl font-bold tabular-nums text-slate-900">{kpis.k9.total}</div>
+          <div className="my-1.5 sm:my-2">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">{kpis.k9.total}</div>
             <div className="mt-1">
               <StatusBadge
                 tone={kpis.k9.newCount > 0 ? 'YELLOW' : 'GREEN'}
@@ -282,17 +282,17 @@ export function OverviewPage() {
               />
             </div>
           </div>
-          <div className="text-[11px] text-slate-500">
-            Đã xử lý: {kpis.k9.resolvedCount} (Hotline, Zalo OA, 1022)
+          <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">
+            Đã xử lý: {kpis.k9.resolvedCount} (Hotline, Zalo, 1022)
           </div>
         </button>
       </div>
 
       {/* Row 2: Issues First (Open Alerts) + Map Overview */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6">
         {/* Open Alerts Panel */}
         <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+          <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
                 Cảnh báo & sự cố đang mở ({openAlerts.length})
@@ -303,13 +303,13 @@ export function OverviewPage() {
             </div>
             <button
               onClick={() => navigate('/incidents')}
-              className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0"
             >
-              Xem tất cả sự cố <ArrowRight className="w-3.5 h-3.5" />
+              Xem tất cả <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
+          <div className="divide-y divide-slate-100 max-h-[420px] xl:max-h-[380px] overflow-y-auto">
             {openAlerts.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500">
                 Không có cảnh báo đang mở trong phạm vi được phân quyền.
@@ -320,7 +320,7 @@ export function OverviewPage() {
                   key={inc.id}
                   type="button"
                   onClick={() => navigate(`/incidents?id=${inc.id}`)}
-                  className="w-full text-left px-5 py-3.5 hover:bg-slate-50 transition block"
+                  className="w-full text-left px-3.5 sm:px-5 py-3 sm:py-3.5 hover:bg-slate-50 active:bg-slate-100 transition block"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -374,9 +374,9 @@ export function OverviewPage() {
         </div>
 
         {/* Province Map Overview */}
-        <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white shadow-xs p-4 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <div>
+        <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white shadow-xs p-3.5 sm:p-4 flex flex-col">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
               <h2 className="text-sm font-bold text-slate-900">
                 {user?.role === 'UTILITY'
                   ? 'Bản đồ trạng thái trạm quan trắc thuộc đơn vị'
@@ -385,31 +385,31 @@ export function OverviewPage() {
                     : 'Bản đồ trạng thái trạm quan trắc tỉnh Thanh Hóa'}
               </h2>
               <p className="text-[11px] text-slate-500">
-                Bấm trực tiếp vào điểm trạm để xem biểu đồ chi tiết & kiểm soát chất lượng QA/QC
+                Chạm vào điểm trạm để xem biểu đồ chi tiết & kiểm soát QA/QC
               </p>
             </div>
             <button
               onClick={() => navigate('/stations')}
-              className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0"
             >
-              Mở bản đồ chi tiết <ArrowRight className="w-3.5 h-3.5" />
+              Chi tiết <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <ThanhHoaMap
             stations={mapStations}
-            heightClass="h-[340px]"
+            heightClass="h-[260px] sm:h-[340px]"
             onSelectStation={(stationId) => navigate(`/stations?stationId=${stationId}`)}
           />
         </div>
       </div>
 
       {/* Row 3: 30-day WQCI Trend (+ Bottom 5 Utilities for province-level roles with M2 access) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6">
         {/* 30-day WQCI Trend */}
         <div
-          className={`${showUtilitiesRanking ? 'xl:col-span-7' : 'xl:col-span-12'} rounded-xl border border-slate-200 bg-white p-5 shadow-xs`}
+          className={`${showUtilitiesRanking ? 'xl:col-span-7' : 'xl:col-span-12'} rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-xs`}
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
                 Xu hướng chỉ số tuân thủ chất lượng nước (WQCI) 30 ngày
@@ -420,7 +420,7 @@ export function OverviewPage() {
             </div>
           </div>
 
-          <div className="h-[260px] w-full">
+          <div className="h-[220px] sm:h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trend30Days} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
                 <defs>
@@ -464,7 +464,7 @@ export function OverviewPage() {
         {/* Bottom 5 Worst Utilities (only shown for roles with Ranking permission) */}
         {showUtilitiesRanking && (
           <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-100">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">5 đơn vị cần chú ý nhất</h2>
                 <p className="text-[11px] text-slate-500">
@@ -473,9 +473,9 @@ export function OverviewPage() {
               </div>
               <button
                 onClick={() => navigate('/utilities')}
-                className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
+                className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0"
               >
-                Xem bảng xếp hạng <ArrowRight className="w-3.5 h-3.5" />
+                Xếp hạng <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -485,7 +485,7 @@ export function OverviewPage() {
                   key={u.id}
                   type="button"
                   onClick={() => navigate(`/utilities?selected=${u.id}`)}
-                  className="w-full text-left px-5 py-3 hover:bg-slate-50 transition flex items-center justify-between gap-3"
+                  className="w-full text-left px-3.5 sm:px-5 py-3 hover:bg-slate-50 active:bg-slate-100 transition flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-900 truncate">{u.name}</div>
