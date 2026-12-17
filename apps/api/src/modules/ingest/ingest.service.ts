@@ -418,15 +418,7 @@ export class IngestService implements OnModuleInit {
             where: { id: inc.id },
             data: { escalationLevel: nextEsc },
           });
-          this.realtimeService.emit({
-            type: 'INCIDENTS',
-            title: `Leo thang cảnh báo ${inc.code}`,
-            message: `Sự cố ${inc.code} đã tự động chuyển mức nhắc việc/leo thang theo SLA.`,
-            tone: 'DANGER',
-            href: `/incidents?id=${inc.id}`,
-            utilityId: inc.utilityId,
-            areaId: inc.areaId,
-          });
+          this.realtimeService.emit('INCIDENTS');
         }
       }
     } catch (err) {
