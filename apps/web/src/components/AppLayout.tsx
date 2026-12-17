@@ -52,7 +52,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (!user) return null;
 
-  const visibleNavs = NAV_ITEMS.filter((n) => canAccessScreen(n.code));
+  const visibleNavs = NAV_ITEMS.filter((n) => canAccessScreen(n.code)).map((n) => {
+    if (n.code !== 'M1') return n;
+    if (user.role === 'UTILITY') return { ...n, label: 'Tổng quan đơn vị' };
+    if (user.role === 'AREA_OFFICER') return { ...n, label: 'Tổng quan địa bàn' };
+    return n;
+  });
 
   return (
     <div className="flex min-h-screen lg:h-screen lg:overflow-hidden bg-slate-100 text-slate-900">

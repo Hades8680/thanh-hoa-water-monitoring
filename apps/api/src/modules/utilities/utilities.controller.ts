@@ -15,8 +15,6 @@ import { UtilitiesService } from './utilities.service';
   UserRole.CUSTOMER,
   UserRole.WATER_AUTHORITY,
   UserRole.HEALTH_AUTHORITY,
-  UserRole.OPERATOR,
-  UserRole.UTILITY,
 )
 @Controller('utilities')
 export class UtilitiesController {

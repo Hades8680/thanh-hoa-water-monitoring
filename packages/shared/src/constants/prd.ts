@@ -118,7 +118,7 @@ export const ROLE_META_MAP: Record<UserRole, RoleMeta> = {
     label: 'Đơn vị cấp nước',
     shortLabel: 'Đơn vị cấp nước',
     scopeDescription: 'Phạm vi đơn vị cấp nước · Theo dõi chất lượng, giải trình và nội kiểm',
-    allowedScreens: ['M1', 'M2', 'M3', 'M5', 'M6'],
+    allowedScreens: ['M1', 'M3', 'M5', 'M6'],
     canAssignIncident: false,
     canClosePhysicoIncident: false,
     canCloseMicrobioIncident: false,
