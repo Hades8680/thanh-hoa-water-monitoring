@@ -340,7 +340,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0 overflow-x-hidden overscroll-none lg:h-screen lg:overflow-y-auto">
+      <div className="flex flex-1 flex-col min-w-0 overflow-x-clip lg:h-screen lg:overflow-y-auto">
         <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur sm:px-6 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
