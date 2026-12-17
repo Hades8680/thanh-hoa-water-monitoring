@@ -1,7 +1,14 @@
 # Unified single-container Docker image for free PaaS hosting (Render.com / Koyeb / Railway)
-# Serves both React SPA (/) and NestJS API (/api, /api/docs) on $PORT
-FROM node:22-alpine AS base
-RUN apk add --no-cache openssl ca-certificates font-dejavu && update-ca-certificates
+# Uses Debian Bookworm Slim (glibc + OpenSSL 3.0) with IPv4-first DNS precedence so Prisma's
+# Rust engine connects reliably to dual-stack Neon PostgreSQL on IPv4-only cloud networks.
+FROM node:22-bookworm-slim AS base
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl ca-certificates fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/* \
+  && update-ca-certificates \
+  && echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
+
 RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 WORKDIR /app
 
@@ -29,7 +36,7 @@ COPY docker/render-entrypoint.mjs ./docker/render-entrypoint.mjs
 ENV NODE_ENV=production
 ENV SERVE_STATIC_WEB=true
 ENV PORT=10000
-ENV NODE_OPTIONS="--max-old-space-size=384"
+ENV NODE_OPTIONS="--max-old-space-size=384 --dns-result-order=ipv4first"
 
 EXPOSE 10000
 

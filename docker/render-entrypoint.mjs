@@ -1,4 +1,7 @@
 import { spawn, spawnSync } from 'child_process';
+import dns from 'dns/promises';
+import net from 'net';
+import tls from 'tls';
 
 function sanitizeDbUrl(raw, { unpoolNeon = false } = {}) {
   if (!raw || !raw.trim()) {
@@ -9,7 +12,7 @@ function sanitizeDbUrl(raw, { unpoolNeon = false } = {}) {
   if (match) clean = match[0];
 
   const u = new URL(clean);
-  // Prisma 6 on Alpine/musl fails with P1001 if channel_binding=require is present
+  // Prisma 6 fails with P1001 if channel_binding=require is present
   u.searchParams.delete('channel_binding');
 
   if (unpoolNeon && u.hostname.includes('-pooler.') && u.hostname.endsWith('.neon.tech')) {
@@ -35,6 +38,70 @@ function maskUrl(urlStr) {
   return `${u.protocol}//${u.username}:***@${u.host}${u.pathname}${u.search}`;
 }
 
+async function probePostgres(urlStr) {
+  const u = new URL(urlStr);
+  const host = u.hostname;
+  const port = Number(u.port || 5432);
+  try {
+    const addrs = await dns.lookup(host, { all: true });
+    console.log(
+      `[probe] DNS ${host} -> ${addrs.map((a) => `${a.address}(v${a.family})`).join(', ')}`,
+    );
+  } catch (err) {
+    console.error(`[probe] DNS lookup failed for ${host}:`, err.message);
+    return;
+  }
+
+  await new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (!settled) {
+        settled = true;
+        resolve();
+      }
+    };
+    const sock = net.connect({ host, port, family: 4, timeout: 8000 }, () => {
+      // Send PostgreSQL SSLRequest message (8 bytes: length=8, code=80877103)
+      const sslReq = Buffer.from([0x00, 0x00, 0x00, 0x08, 0x04, 0xd2, 0x16, 0x2f]);
+      sock.write(sslReq);
+    });
+    sock.once('data', (chunk) => {
+      const byte = chunk.toString('ascii');
+      if (byte === 'S') {
+        const tlsSock = tls.connect(
+          { socket: sock, servername: host, rejectUnauthorized: true },
+          () => {
+            console.log(
+              `[probe] TCPv4+TLS OK (${tlsSock.getProtocol()}, cipher=${tlsSock.getCipher()?.name})`,
+            );
+            tlsSock.end();
+            finish();
+          },
+        );
+        tlsSock.once('error', (err) => {
+          console.error(`[probe] TLS handshake failed:`, err.code || err.message);
+          sock.destroy();
+          finish();
+        });
+      } else {
+        console.log(`[probe] TCPv4 connected, SSLRequest reply=${JSON.stringify(byte)}`);
+        sock.end();
+        finish();
+      }
+    });
+    sock.once('timeout', () => {
+      console.error(`[probe] TCPv4 timeout to ${host}:${port}`);
+      sock.destroy();
+      finish();
+    });
+    sock.once('error', (err) => {
+      console.error(`[probe] TCPv4 error to ${host}:${port}:`, err.code || err.message);
+      finish();
+    });
+    sock.once('close', finish);
+  });
+}
+
 function runSync(cmd, args, env) {
   const res = spawnSync(cmd, args, { stdio: 'inherit', env });
   return res.status === 0;
@@ -49,6 +116,7 @@ async function main() {
 
   let activeUrl = directUrl;
   console.log(`[entrypoint] Using DB endpoint: ${maskUrl(activeUrl)}`);
+  await probePostgres(activeUrl);
 
   // Push Prisma schema with retry (handles Neon serverless cold-start wakeup)
   let pushed = false;
@@ -56,7 +124,9 @@ async function main() {
   for (let i = 0; i < attempts.length; i++) {
     const candidate = attempts[i];
     if (i > 0) {
-      console.log(`[entrypoint] Retrying prisma db push (attempt ${i + 1}/${attempts.length}) via ${maskUrl(candidate)}...`);
+      console.log(
+        `[entrypoint] Retrying prisma db push (attempt ${i + 1}/${attempts.length}) via ${maskUrl(candidate)}...`,
+      );
       await sleep(4000);
     }
     const ok = runSync(
