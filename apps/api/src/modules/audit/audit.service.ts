@@ -42,9 +42,8 @@ export class AuditService {
   }
 
   async getParameterConfigs() {
-    return this.prisma.parameterConfig.findMany({
-      orderBy: [{ sourceType: 'asc' }, { code: 'asc' }],
-    });
+    const items = await this.prisma.parameterConfig.findMany();
+    return items.sort((a, b) => a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' }));
   }
 
   async updateParameterConfig(
@@ -81,7 +80,7 @@ export class AuditService {
       entityId: code,
       beforeJson: before,
       afterJson: updated,
-      reason: payload.reason || 'Cập nhật cấu hình ngưỡng dự thảo',
+      reason: payload.reason || 'Cập nhật cấu hình ngưỡng quy chuẩn',
     });
 
     return updated;

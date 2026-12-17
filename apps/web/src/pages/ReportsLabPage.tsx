@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Download,
@@ -33,6 +33,8 @@ export function ReportsLabPage() {
   const [labUnit, setLabUnit] = useState('Trung tâm Kiểm soát Bệnh tật (CDC) Thanh Hóa');
   const [note, setNote] = useState('');
   const [auditActionFilter, setAuditActionFilter] = useState('');
+  const [auditSort, setAuditSort] = useState<'newest' | 'oldest' | 'action_asc' | 'action_desc' | 'user_asc'>('newest');
+  const [paramSort, setParamSort] = useState<'name_asc' | 'name_desc' | 'source'>('name_asc');
   const [editingParam, setEditingParam] = useState<any | null>(null);
   const [paramForm, setParamForm] = useState({
     minValue: '',
@@ -101,6 +103,51 @@ export function ReportsLabPage() {
     enabled: tab === 'audit',
     queryFn: async () => (await apiClient.get('/audit/parameters')).data,
   });
+
+  const sortedAuditActionEntries = useMemo(
+    () =>
+      Object.entries(AUDIT_ACTION_LABELS).sort(([, a], [, b]) =>
+        a.localeCompare(b, 'vi', { sensitivity: 'base' }),
+      ),
+    [],
+  );
+
+  const sortedAuditLogs = useMemo(() => {
+    const list = [...(auditLogs ?? [])];
+    const viCmp = (a: string, b: string) => a.localeCompare(b, 'vi', { sensitivity: 'base' });
+    if (auditSort === 'oldest') {
+      list.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    } else if (auditSort === 'action_asc') {
+      list.sort((a, b) =>
+        viCmp(AUDIT_ACTION_LABELS[a.action] || a.action, AUDIT_ACTION_LABELS[b.action] || b.action),
+      );
+    } else if (auditSort === 'action_desc') {
+      list.sort((a, b) =>
+        viCmp(AUDIT_ACTION_LABELS[b.action] || b.action, AUDIT_ACTION_LABELS[a.action] || a.action),
+      );
+    } else if (auditSort === 'user_asc') {
+      list.sort((a, b) => viCmp(a.userName || '', b.userName || ''));
+    } else {
+      list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    return list;
+  }, [auditLogs, auditSort]);
+
+  const sortedParameterConfigs = useMemo(() => {
+    const list = [...(parameterConfigs ?? [])];
+    const viCmp = (a: string, b: string) => a.localeCompare(b, 'vi', { sensitivity: 'base' });
+    if (paramSort === 'name_desc') {
+      list.sort((a, b) => viCmp(b.name || '', a.name || ''));
+    } else if (paramSort === 'source') {
+      list.sort(
+        (a, b) =>
+          (a.sourceType || '').localeCompare(b.sourceType || '') || viCmp(a.name || '', b.name || ''),
+      );
+    } else {
+      list.sort((a, b) => viCmp(a.name || '', b.name || ''));
+    }
+    return list;
+  }, [parameterConfigs, paramSort]);
 
   const allPlants = (catalog?.utilities ?? [])
     .filter((u: any) =>
@@ -677,24 +724,37 @@ export function ReportsLabPage() {
               <span className="font-bold text-slate-800">
                 Nhật ký kiểm toán thao tác nhạy cảm (Audit Log)
               </span>
-              <select
-                value={auditActionFilter}
-                onChange={(e) => setAuditActionFilter(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium"
-              >
-                <option value="">Tất cả thao tác</option>
-                {Object.entries(AUDIT_ACTION_LABELS).map(([k, lbl]) => (
-                  <option key={k} value={k}>
-                    {lbl}
-                  </option>
-                ))}
-              </select>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={auditActionFilter}
+                  onChange={(e) => setAuditActionFilter(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium"
+                >
+                  <option value="">Tất cả thao tác</option>
+                  {sortedAuditActionEntries.map(([k, lbl]) => (
+                    <option key={k} value={k}>
+                      {lbl}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={auditSort}
+                  onChange={(e) => setAuditSort(e.target.value as any)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium"
+                >
+                  <option value="newest">Sắp xếp: Mới nhất</option>
+                  <option value="oldest">Sắp xếp: Cũ nhất</option>
+                  <option value="action_asc">Sắp xếp: Thao tác A → Z</option>
+                  <option value="action_desc">Sắp xếp: Thao tác Z → A</option>
+                  <option value="user_asc">Sắp xếp: Người thực hiện A → Z</option>
+                </select>
+              </div>
             </div>
             <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto text-xs">
-              {(auditLogs ?? []).length === 0 ? (
+              {sortedAuditLogs.length === 0 ? (
                 <div className="p-8 text-center text-slate-400">Chưa có bản ghi phù hợp bộ lọc.</div>
               ) : (
-                (auditLogs ?? []).map((log: any) => (
+                sortedAuditLogs.map((log: any) => (
                   <div key={log.id} className="p-3.5 space-y-1">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -719,11 +779,20 @@ export function ReportsLabPage() {
           </div>
 
           <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-800">
-              Bảng ngưỡng quy chuẩn thông số nhóm A
+            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-slate-800">Bảng ngưỡng quy chuẩn thông số nhóm A</span>
+              <select
+                value={paramSort}
+                onChange={(e) => setParamSort(e.target.value as any)}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium"
+              >
+                <option value="name_asc">Tên A → Z</option>
+                <option value="name_desc">Tên Z → A</option>
+                <option value="source">Theo nguồn đo</option>
+              </select>
             </div>
             <div className="divide-y divide-slate-100 text-xs">
-              {(parameterConfigs ?? []).map((cfg: any) => (
+              {sortedParameterConfigs.map((cfg: any) => (
                 <div key={cfg.code} className="px-4 py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-semibold text-slate-900">{cfg.name}</div>
@@ -752,7 +821,7 @@ export function ReportsLabPage() {
                             reason: '',
                           });
                         }}
-                        title="Cập nhật ngưỡng dự thảo (ghi Audit Log)"
+                        title="Cập nhật ngưỡng quy chuẩn (ghi Audit Log)"
                         className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
                       >
                         <Pencil className="w-3.5 h-3.5" />
