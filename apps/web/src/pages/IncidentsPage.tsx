@@ -13,6 +13,7 @@ import {
   Search,
   Send,
   ShieldAlert,
+  Undo2,
   UserCheck,
   XCircle,
 } from 'lucide-react';
@@ -65,13 +66,16 @@ function formatTimelineAction(raw: string): string {
 }
 
 function renderNotificationContent(message: string) {
-  const levelMatch = message.match(/^\[(ĐỎ[^\]]*|VÀNG[^\]]*|ĐÃ ĐÓNG[^\]]*|GIAO VIỆC[^\]]*)\]\s*(.*)$/);
+  const levelMatch = message.match(
+    /^\[(ĐỎ[^\]]*|VÀNG[^\]]*|ĐÃ ĐÓNG[^\]]*|GIAO VIỆC[^\]]*|THU HỒI GIAO VIỆC[^\]]*)\]\s*(.*)$/,
+  );
   const levelTag = levelMatch ? levelMatch[1] : null;
   const body = levelMatch ? levelMatch[2] : message;
 
   const isRed = levelTag?.startsWith('ĐỎ');
   const isClosed = levelTag?.startsWith('ĐÃ ĐÓNG');
   const isAssign = levelTag?.startsWith('GIAO VIỆC');
+  const isUndoAssign = levelTag?.startsWith('THU HỒI GIAO VIỆC');
 
   // Detect semicolon-separated parameter breach list like "SC-2026-007: pH: 9.9 (ngưỡng ...); Độ đục: 3 NTU..."
   const colonIdx = body.indexOf(': ');
@@ -91,7 +95,9 @@ function renderNotificationContent(message: string) {
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                   : isAssign
                     ? 'bg-sky-50 border-sky-200 text-sky-700'
-                    : 'bg-amber-50 border-amber-200 text-amber-800'
+                    : isUndoAssign
+                      ? 'bg-amber-50 border-amber-300 text-amber-800'
+                      : 'bg-amber-50 border-amber-200 text-amber-800'
             }`}
           >
             {levelTag}
@@ -146,6 +152,8 @@ export function IncidentsPage() {
   // Action form states
   const [assignRole, setAssignRole] = useState('UTILITY');
   const [assignNote, setAssignNote] = useState('');
+  const [showUndoAssign, setShowUndoAssign] = useState(false);
+  const [undoReason, setUndoReason] = useState('');
   const [explanation, setExplanation] = useState('');
   const [correctiveAction, setCorrectiveAction] = useState('');
   const [verificationEvidence, setVerificationEvidence] = useState('');
@@ -221,6 +229,8 @@ export function IncidentsPage() {
       setCloseBasisError(null);
       setActionMessage(null);
       setActionError(null);
+      setShowUndoAssign(false);
+      setUndoReason('');
     }
   }, [detail?.id]);
 
@@ -250,11 +260,32 @@ export function IncidentsPage() {
       ).data,
     onSuccess: () => {
       setAssignNote('');
+      setShowUndoAssign(false);
       setActionError(null);
       setActionMessage('Đã giao việc xử lý và ghi nhật ký sự cố.');
       refreshAll();
     },
     onError: (err: any) => setActionError(err.response?.data?.message || 'Lỗi khi giao việc'),
+  });
+
+  const undoAssignMut = useMutation({
+    mutationFn: async () =>
+      (
+        await apiClient.post(`/incidents/${selectedId}/undo-assign`, {
+          reason: undoReason,
+        })
+      ).data,
+    onSuccess: (res: any) => {
+      setUndoReason('');
+      setShowUndoAssign(false);
+      setActionError(null);
+      setActionMessage(
+        `Đã hoàn tác giao việc: thu hồi từ ${res.recalledName} → ${res.restoredName} và ghi nhật ký kiểm toán.`,
+      );
+      refreshAll();
+    },
+    onError: (err: any) =>
+      setActionError(err.response?.data?.message || 'Không thể hoàn tác giao việc'),
   });
 
   const progressMut = useMutation({
@@ -905,14 +936,70 @@ export function IncidentsPage() {
                             className="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 sm:py-1.5"
                           />
                         </div>
-                        <button
-                          onClick={() => assignMut.mutate()}
-                          disabled={assignMut.isPending}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2.5 sm:py-1.5 font-semibold disabled:opacity-50"
-                        >
-                          <Send className="w-3.5 h-3.5" />{' '}
-                          {assignMut.isPending ? 'Đang giao việc...' : 'Giao việc'}
-                        </button>
+                        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => assignMut.mutate()}
+                            disabled={assignMut.isPending}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2.5 sm:py-1.5 font-semibold disabled:opacity-50"
+                          >
+                            <Send className="w-3.5 h-3.5" />{' '}
+                            {assignMut.isPending ? 'Đang giao việc...' : 'Giao việc'}
+                          </button>
+
+                          {detail.canUndoAssign && (
+                            <button
+                              type="button"
+                              onClick={() => setShowUndoAssign((prev) => !prev)}
+                              disabled={undoAssignMut.isPending}
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 px-3.5 py-2.5 sm:py-1.5 font-semibold disabled:opacity-50"
+                            >
+                              <Undo2 className="w-3.5 h-3.5" /> Hoàn tác giao việc
+                            </button>
+                          )}
+                        </div>
+
+                        {showUndoAssign && detail.canUndoAssign && (
+                          <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 space-y-2">
+                            <div className="text-[11px] font-semibold text-amber-900">
+                              Thu hồi lệnh giao việc từ{' '}
+                              <b>
+                                {detail.assignedToUser?.fullName ||
+                                  (detail.assignedToRole
+                                    ? ROLE_SHORT_LABELS[detail.assignedToRole]
+                                    : 'đơn vị hiện tại')}
+                              </b>
+                              ? Hệ thống sẽ khôi phục phân công trước đó (hoặc về Chưa phân công) và ghi Audit Log.
+                            </div>
+                            <input
+                              placeholder="Lý do hoàn tác (không bắt buộc, VD: Giao nhầm đơn vị phụ trách)..."
+                              value={undoReason}
+                              onChange={(e) => setUndoReason(e.target.value)}
+                              className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs"
+                            />
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => undoAssignMut.mutate()}
+                                disabled={undoAssignMut.isPending}
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 font-semibold disabled:opacity-50"
+                              >
+                                <Undo2 className="w-3.5 h-3.5" />
+                                {undoAssignMut.isPending ? 'Đang thu hồi...' : 'Xác nhận hoàn tác'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowUndoAssign(false);
+                                  setUndoReason('');
+                                }}
+                                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 font-semibold text-slate-600"
+                              >
+                                Hủy
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
 

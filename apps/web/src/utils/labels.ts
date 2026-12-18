@@ -36,6 +36,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CLOSE_INCIDENT: 'Đóng sự cố',
   REJECT_INCIDENT_VERIFICATION: 'Trả lại xác minh sự cố',
   ASSIGN_INCIDENT: 'Giao việc xử lý',
+  UNDO_ASSIGN_INCIDENT: 'Hoàn tác / Thu hồi giao việc',
   FLAG_MEASUREMENT: 'Gắn cờ QA/QC dữ liệu',
   CREATE_LAB_SAMPLE: 'Nhập mẫu xét nghiệm',
   EXPORT_REPORT: 'Xuất báo cáo',

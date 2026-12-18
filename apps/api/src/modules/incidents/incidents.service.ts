@@ -72,7 +72,12 @@ export class IncidentsService {
         closedBy: { select: { id: true, fullName: true, role: true } },
         followUps: true,
         events: {
-          where: { action: { startsWith: 'Giao việc' } },
+          where: {
+            OR: [
+              { action: { startsWith: 'Giao việc' } },
+              { action: { startsWith: 'Hoàn tác giao việc' } },
+            ],
+          },
           orderBy: { createdAt: 'desc' },
           take: 1,
           include: { actor: { select: { id: true, fullName: true, role: true } } },
@@ -82,7 +87,9 @@ export class IncidentsService {
     });
 
     const enriched = incidents.map((inc) => {
-      const latestAssignEv = inc.events[0] ?? null;
+      const latestEv = inc.events[0] ?? null;
+      const latestAssignEv =
+        inc.assignedToRole && latestEv && latestEv.action.startsWith('Giao việc') ? latestEv : null;
       const isAssignedToMe =
         inc.workflowStatus !== IncidentWorkflowStatus.CLOSED &&
         (inc.assignedToUserId === user.id || inc.assignedToRole === user.role);
@@ -241,9 +248,18 @@ export class IncidentsService {
       });
     }
 
-    const latestAssignEv = [...incident.events]
+    const latestAssignOrUndoEv = [...incident.events]
       .reverse()
-      .find((ev) => ev.action.startsWith('Giao việc'));
+      .find(
+        (ev) =>
+          ev.action.startsWith('Giao việc') || ev.action.startsWith('Hoàn tác giao việc'),
+      );
+    const latestAssignEv =
+      incident.assignedToRole &&
+      latestAssignOrUndoEv &&
+      latestAssignOrUndoEv.action.startsWith('Giao việc')
+        ? latestAssignOrUndoEv
+        : null;
     const isAssignedToMe =
       incident.workflowStatus !== IncidentWorkflowStatus.CLOSED &&
       (incident.assignedToUserId === user.id || incident.assignedToRole === user.role);
@@ -251,6 +267,9 @@ export class IncidentsService {
     return {
       ...incident,
       isAssignedToMe,
+      canUndoAssign:
+        incident.workflowStatus !== IncidentWorkflowStatus.CLOSED &&
+        Boolean(incident.assignedToRole || incident.assignedToUserId),
       latestAssignment: latestAssignEv
         ? {
             assignedByName: latestAssignEv.actor?.fullName || 'Hệ thống tự động',
@@ -340,12 +359,171 @@ export class IncidentsService {
       action: 'ASSIGN_INCIDENT',
       entityType: 'Incident',
       entityId: incident.code,
-      beforeJson: { assignedToRole: incident.assignedToRole, status: incident.workflowStatus },
-      afterJson: { assignedToRole: targetRole, status: nextStatus },
+      beforeJson: {
+        assignedToRole: incident.assignedToRole,
+        assignedToUserId: incident.assignedToUserId,
+        status: incident.workflowStatus,
+      },
+      afterJson: {
+        assignedToRole: targetRole,
+        assignedToUserId: assignee?.id ?? null,
+        status: nextStatus,
+      },
       reason: payload.note || 'Giao việc xử lý sự cố',
     });
 
     return updated;
+  }
+
+  async undoAssignIncident(
+    id: string,
+    payload: { reason?: string },
+    user: AuthUser,
+  ) {
+    const incident = await this.loadAndCheckAccess(id, user);
+    if (incident.workflowStatus === IncidentWorkflowStatus.CLOSED) {
+      throw new BadRequestException('Sự cố đã đóng, không thể hoàn tác giao việc.');
+    }
+    if (!incident.assignedToRole && !incident.assignedToUserId) {
+      throw new BadRequestException('Sự cố hiện chưa được phân công cho đơn vị nào để hoàn tác.');
+    }
+
+    const ROLE_VI_LABELS: Record<string, string> = {
+      CUSTOMER: 'Khách hàng (UBND tỉnh)',
+      WATER_AUTHORITY: 'CQ Quản lý cấp nước',
+      HEALTH_AUTHORITY: 'Cơ quan Y tế',
+      OPERATOR: 'Đơn vị vận hành',
+      UTILITY: 'Đơn vị cấp nước',
+      AREA_OFFICER: 'Đơn vị phụ trách địa bàn',
+    };
+
+    const latestAssignAudit = await this.prisma.auditLog.findFirst({
+      where: {
+        entityType: 'Incident',
+        entityId: incident.code,
+        action: { in: ['ASSIGN_INCIDENT', 'UNDO_ASSIGN_INCIDENT'] },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    let prevRole: UserRole | null = null;
+    let prevUserId: string | null = null;
+    let nextStatus: IncidentWorkflowStatus = incident.workflowStatus;
+
+    if (latestAssignAudit?.action === 'ASSIGN_INCIDENT') {
+      const before = (latestAssignAudit.beforeJson ?? {}) as {
+        assignedToRole?: UserRole | null;
+        assignedToUserId?: string | null;
+        status?: IncidentWorkflowStatus;
+      };
+      prevRole = before.assignedToRole ?? null;
+      prevUserId = before.assignedToUserId ?? null;
+      if (prevRole && !prevUserId) {
+        const resolvedPrev = await this.prisma.user.findFirst({
+          where: {
+            role: prevRole,
+            ...(prevRole === UserRole.UTILITY ? { utilityId: incident.utilityId } : {}),
+            isActive: true,
+          },
+          select: { id: true },
+        });
+        prevUserId = resolvedPrev?.id ?? null;
+      }
+      if (
+        before.status === IncidentWorkflowStatus.NEW &&
+        incident.workflowStatus === IncidentWorkflowStatus.ACKNOWLEDGED &&
+        !incident.explanation &&
+        !incident.correctiveAction
+      ) {
+        nextStatus = IncidentWorkflowStatus.NEW;
+      }
+    } else if (
+      incident.workflowStatus === IncidentWorkflowStatus.ACKNOWLEDGED &&
+      !incident.explanation &&
+      !incident.correctiveAction
+    ) {
+      nextStatus = IncidentWorkflowStatus.NEW;
+    }
+
+    // Avoid restoring to the exact same role/user if someone assigned twice to the same role
+    if (prevRole === incident.assignedToRole && prevUserId === incident.assignedToUserId) {
+      prevRole = null;
+      prevUserId = null;
+    }
+
+    const restoredUser = prevUserId
+      ? await this.prisma.user.findUnique({
+          where: { id: prevUserId },
+          select: { id: true, fullName: true },
+        })
+      : null;
+
+    const recalledName =
+      incident.assignedToUser?.fullName ||
+      (incident.assignedToRole ? ROLE_VI_LABELS[incident.assignedToRole] || incident.assignedToRole : 'Đơn vị trước đó');
+    const restoredName =
+      restoredUser?.fullName ||
+      (prevRole ? ROLE_VI_LABELS[prevRole] || prevRole : 'Chưa phân công');
+
+    const now = new Date();
+    const reasonText = payload.reason?.trim() || 'Thu hồi do giao nhầm đơn vị phụ trách';
+
+    const updated = await this.prisma.incident.update({
+      where: { id },
+      data: {
+        assignedToRole: prevRole,
+        assignedToUserId: prevUserId,
+        workflowStatus: nextStatus,
+        updatedAt: now,
+        events: {
+          create: {
+            actorId: user.id,
+            action: `Hoàn tác giao việc (thu hồi từ ${recalledName} → ${restoredName})`,
+            fromStatus: incident.workflowStatus,
+            toStatus: nextStatus,
+            note: reasonText,
+            createdAt: now,
+          },
+        },
+        notifications: {
+          create: {
+            level:
+              incident.severity === IncidentSeverity.RED
+                ? NotificationLevel.RED
+                : NotificationLevel.YELLOW,
+            channel: NotificationChannel.ZALO_OA,
+            recipientRole: incident.assignedToRole ?? UserRole.WATER_AUTHORITY,
+            recipientName: recalledName,
+            message: `[THU HỒI GIAO VIỆC] ${incident.code}: ${user.fullName} đã thu hồi lệnh giao việc từ ${recalledName} → ${restoredName} — ${reasonText}.`,
+            sentAt: now,
+          },
+        },
+      },
+    });
+
+    await this.auditService.log({
+      user,
+      action: 'UNDO_ASSIGN_INCIDENT',
+      entityType: 'Incident',
+      entityId: incident.code,
+      beforeJson: {
+        assignedToRole: incident.assignedToRole,
+        assignedToUserId: incident.assignedToUserId,
+        status: incident.workflowStatus,
+      },
+      afterJson: {
+        assignedToRole: prevRole,
+        assignedToUserId: prevUserId,
+        status: nextStatus,
+      },
+      reason: reasonText,
+    });
+
+    return {
+      ...updated,
+      recalledName,
+      restoredName,
+    };
   }
 
   async updateProgress(

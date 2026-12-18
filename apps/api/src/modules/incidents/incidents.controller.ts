@@ -98,6 +98,16 @@ export class IncidentsController {
     return this.incidentsService.assignIncident(id, body, user);
   }
 
+  @Post(':id/undo-assign')
+  @Roles(UserRole.CUSTOMER, UserRole.WATER_AUTHORITY, UserRole.HEALTH_AUTHORITY)
+  undoAssign(
+    @Param('id') id: string,
+    @Body() body: { reason?: string },
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.incidentsService.undoAssignIncident(id, body ?? {}, user);
+  }
+
   @Post(':id/progress')
   @Roles(
     UserRole.UTILITY,

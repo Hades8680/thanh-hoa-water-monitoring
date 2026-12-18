@@ -61,7 +61,12 @@ export class DashboardService {
           area: { select: { id: true, code: true, name: true } },
           assignedToUser: { select: { id: true, fullName: true, role: true } },
           events: {
-            where: { action: { startsWith: 'Giao việc' } },
+            where: {
+              OR: [
+                { action: { startsWith: 'Giao việc' } },
+                { action: { startsWith: 'Hoàn tác giao việc' } },
+              ],
+            },
             orderBy: { createdAt: 'desc' },
             take: 1,
             include: { actor: { select: { id: true, fullName: true, role: true } } },
@@ -289,7 +294,9 @@ export class DashboardService {
       .reduce((a, b) => Math.max(a, b), 0);
 
     const enrichedOpenAlerts = openIncidents.map((inc) => {
-      const latestAssignEv = inc.events[0] ?? null;
+      const latestEv = inc.events[0] ?? null;
+      const latestAssignEv =
+        inc.assignedToRole && latestEv && latestEv.action.startsWith('Giao việc') ? latestEv : null;
       const isAssignedToMe =
         inc.assignedToUserId === user.id || inc.assignedToRole === user.role;
       const { events: _events, ...rest } = inc;
