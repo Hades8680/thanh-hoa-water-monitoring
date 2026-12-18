@@ -57,6 +57,8 @@ export function ReportsLabPage() {
   });
   const [submitBanner, setSubmitBanner] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<'excel' | 'pdf' | null>(null);
+  const [showAllLabSamples, setShowAllLabSamples] = useState(false);
+  const [auditVisibleCount, setAuditVisibleCount] = useState(10);
 
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -462,11 +464,16 @@ export function ReportsLabPage() {
 
           {/* Lab Samples List */}
           <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-800">
-              Danh sách phiếu kết quả xét nghiệm ({labSamples?.length ?? 0})
+            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
+              <span>Danh sách phiếu kết quả xét nghiệm ({labSamples?.length ?? 0})</span>
+              {(labSamples?.length ?? 0) > 6 && (
+                <span className="text-[11px] font-medium text-slate-500">
+                  Hiển thị {showAllLabSamples ? labSamples.length : 6}/{labSamples.length} phiếu
+                </span>
+              )}
             </div>
-            <div className="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
-              {(labSamples ?? []).map((ls: any) => (
+            <div className="divide-y divide-slate-100">
+              {(showAllLabSamples ? (labSamples ?? []) : (labSamples ?? []).slice(0, 6)).map((ls: any) => (
                 <div key={ls.id} className="p-4 space-y-2 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -506,6 +513,19 @@ export function ReportsLabPage() {
                 </div>
               ))}
             </div>
+            {(labSamples?.length ?? 0) > 6 && (
+              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllLabSamples((prev) => !prev)}
+                  className="text-xs font-semibold text-sky-700 hover:text-sky-800"
+                >
+                  {showAllLabSamples
+                    ? 'Thu gọn danh sách'
+                    : `Xem thêm ${labSamples.length - 6} phiếu kết quả khác`}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -813,11 +833,11 @@ export function ReportsLabPage() {
                 </select>
               </div>
             </div>
-            <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto text-xs">
+            <div className="divide-y divide-slate-100 text-xs">
               {sortedAuditLogs.length === 0 ? (
                 <div className="p-8 text-center text-slate-400">Chưa có bản ghi phù hợp bộ lọc.</div>
               ) : (
-                sortedAuditLogs.map((log: any) => (
+                sortedAuditLogs.slice(0, auditVisibleCount).map((log: any) => (
                   <div key={log.id} className="p-3.5 space-y-1">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -839,6 +859,28 @@ export function ReportsLabPage() {
                 ))
               )}
             </div>
+            {sortedAuditLogs.length > 10 && (
+              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 flex items-center justify-center gap-4 text-xs">
+                {auditVisibleCount < sortedAuditLogs.length && (
+                  <button
+                    type="button"
+                    onClick={() => setAuditVisibleCount((c) => c + 10)}
+                    className="font-semibold text-sky-700 hover:text-sky-800"
+                  >
+                    Xem thêm ({sortedAuditLogs.length - auditVisibleCount} bản ghi)
+                  </button>
+                )}
+                {auditVisibleCount > 10 && (
+                  <button
+                    type="button"
+                    onClick={() => setAuditVisibleCount(10)}
+                    className="font-semibold text-slate-500 hover:text-slate-700"
+                  >
+                    Thu gọn
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">

@@ -253,7 +253,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0 overflow-x-clip">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2 sm:px-6 sm:py-2.5 backdrop-blur shrink-0">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-6 sm:py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"

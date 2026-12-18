@@ -42,6 +42,7 @@ import {
 
 export function OverviewPage() {
   const [period, setPeriod] = useState<'24h' | '7d' | '30d' | 'quarter'>('30d');
+  const [showAllAlerts, setShowAllAlerts] = useState(false);
   const navigate = useNavigate();
   const { user, canAccessScreen } = useAuth();
   const showUtilitiesRanking = canAccessScreen('M2');
@@ -400,13 +401,13 @@ export function OverviewPage() {
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-[420px] xl:max-h-[380px] overflow-y-auto">
+          <div className="divide-y divide-slate-100">
             {openAlerts.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500">
                 Không có cảnh báo đang mở trong phạm vi được phân quyền.
               </div>
             ) : (
-              openAlerts.map((inc: any) => (
+              (showAllAlerts ? openAlerts : openAlerts.slice(0, 4)).map((inc: any) => (
                 <button
                   key={inc.id}
                   type="button"
@@ -475,6 +476,19 @@ export function OverviewPage() {
               ))
             )}
           </div>
+          {openAlerts.length > 4 && (
+            <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-center rounded-b-xl">
+              <button
+                type="button"
+                onClick={() => setShowAllAlerts((prev) => !prev)}
+                className="text-xs font-semibold text-sky-700 hover:text-sky-800"
+              >
+                {showAllAlerts
+                  ? 'Thu gọn danh sách'
+                  : `Xem thêm ${openAlerts.length - 4} cảnh báo khác`}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Province Map Overview */}

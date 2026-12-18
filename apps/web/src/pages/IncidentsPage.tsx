@@ -139,6 +139,9 @@ export function IncidentsPage() {
   const [assignedRoleFilter, setAssignedRoleFilter] = useState('');
   const [assignedOnly, setAssignedOnly] = useState(searchParams.get('assignedOnly') === 'true');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showAllIncidents, setShowAllIncidents] = useState(false);
+  const [showAllTimeline, setShowAllTimeline] = useState(false);
+  const [showAllNotifications, setShowAllNotifications] = useState(false);
 
   // Action form states
   const [assignRole, setAssignRole] = useState('UTILITY');
@@ -472,13 +475,16 @@ export function IncidentsPage() {
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white shadow-xs divide-y divide-slate-100 max-h-[380px] xl:max-h-[700px] overflow-y-auto">
+            <div className="rounded-xl border border-slate-200 bg-white shadow-xs divide-y divide-slate-100 overflow-hidden">
               {isLoading ? (
                 <div className="p-8 text-center text-xs text-slate-400">Đang tải danh sách sự cố...</div>
               ) : (listData?.items ?? []).length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-500">Không có sự cố phù hợp.</div>
               ) : (
-                (listData?.items ?? []).map((inc: any) => (
+                (showAllIncidents
+                  ? (listData?.items ?? [])
+                  : (listData?.items ?? []).slice(0, 8)
+                ).map((inc: any) => (
                   <button
                     key={inc.id}
                     type="button"
@@ -559,6 +565,19 @@ export function IncidentsPage() {
                     </div>
                   </button>
                 ))
+              )}
+              {(listData?.items ?? []).length > 8 && (
+                <div className="bg-slate-50/70 px-4 py-2.5 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllIncidents((prev) => !prev)}
+                    className="text-xs font-semibold text-sky-700 hover:text-sky-800"
+                  >
+                    {showAllIncidents
+                      ? 'Thu gọn danh sách'
+                      : `Xem thêm ${(listData?.items ?? []).length - 8} sự cố khác`}
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -1072,65 +1091,85 @@ export function IncidentsPage() {
                       <span>Nhật ký xử lý ({detail.events.length} bước)</span>
                       <span className="text-[10px] font-medium text-slate-400">Mới nhất ở trên</span>
                     </div>
-                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                      {[...detail.events].reverse().map((ev: any, revIdx: number) => {
-                        const stepNo = detail.events.length - revIdx;
-                        return (
-                          <div
-                            key={ev.id}
-                            className="relative pl-6 pb-2 border-l-2 border-sky-200 last:border-l-transparent ml-2"
-                          >
-                            <span
-                              className={`absolute -left-[9px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white ${
-                                revIdx === 0 ? 'bg-sky-600 ring-2 ring-sky-200' : 'bg-slate-400'
-                              }`}
+                    <div className="space-y-3">
+                      {(() => {
+                        const reversedEvents = [...detail.events].reverse();
+                        const visibleEvents = showAllTimeline
+                          ? reversedEvents
+                          : reversedEvents.slice(0, 6);
+                        return visibleEvents.map((ev: any, revIdx: number) => {
+                          const stepNo = detail.events.length - revIdx;
+                          return (
+                            <div
+                              key={ev.id}
+                              className="relative pl-6 pb-2 border-l-2 border-sky-200 last:border-l-transparent ml-2"
                             >
-                              {stepNo}
-                            </span>
-                            <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                              {ev.toStatus && (
-                                <span className="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[10px] font-semibold text-sky-800">
-                                  {ev.fromStatus && ev.fromStatus !== ev.toStatus
-                                    ? `${WORKFLOW_STATUS_LABELS[ev.fromStatus as IncidentWorkflowStatus]} → ${WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}`
-                                    : WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}
-                                </span>
-                              )}
-                              <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
-                                {formatDateTime(ev.createdAt)}
+                              <span
+                                className={`absolute -left-[9px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white ${
+                                  revIdx === 0 ? 'bg-sky-600 ring-2 ring-sky-200' : 'bg-slate-400'
+                                }`}
+                              >
+                                {stepNo}
                               </span>
-                            </div>
-                            <div className="font-semibold text-slate-900 leading-snug">
-                              {formatTimelineAction(ev.action)}
-                            </div>
-                            {ev.note && (
-                              <div className="mt-1 rounded bg-slate-50 border border-slate-100 px-2 py-1 text-[11px] text-slate-700 leading-snug">
-                                {ev.note}
+                              <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                {ev.toStatus && (
+                                  <span className="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[10px] font-semibold text-sky-800">
+                                    {ev.fromStatus && ev.fromStatus !== ev.toStatus
+                                      ? `${WORKFLOW_STATUS_LABELS[ev.fromStatus as IncidentWorkflowStatus]} → ${WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}`
+                                      : WORKFLOW_STATUS_LABELS[ev.toStatus as IncidentWorkflowStatus]}
+                                  </span>
+                                )}
+                                <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
+                                  {formatDateTime(ev.createdAt)}
+                                </span>
                               </div>
-                            )}
-                            <div className="text-[10px] text-slate-500 mt-1">
-                              Thực hiện:{' '}
-                              <b className="text-slate-700">
-                                {ev.actor?.fullName || 'Hệ thống tự động'}
-                              </b>
-                              {ev.actor?.role && (
-                                <span> ({ROLE_SHORT_LABELS[ev.actor.role] || ev.actor.role})</span>
+                              <div className="font-semibold text-slate-900 leading-snug">
+                                {formatTimelineAction(ev.action)}
+                              </div>
+                              {ev.note && (
+                                <div className="mt-1 rounded bg-slate-50 border border-slate-100 px-2 py-1 text-[11px] text-slate-700 leading-snug">
+                                  {ev.note}
+                                </div>
                               )}
+                              <div className="text-[10px] text-slate-500 mt-1">
+                                Thực hiện:{' '}
+                                <b className="text-slate-700">
+                                  {ev.actor?.fullName || 'Hệ thống tự động'}
+                                </b>
+                                {ev.actor?.role && (
+                                  <span> ({ROLE_SHORT_LABELS[ev.actor.role] || ev.actor.role})</span>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        });
+                      })()}
                     </div>
+                    {detail.events.length > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllTimeline((prev) => !prev)}
+                        className="mt-2.5 w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-sky-700 hover:bg-slate-100"
+                      >
+                        {showAllTimeline
+                          ? 'Thu gọn nhật ký'
+                          : `Xem đầy đủ ${detail.events.length} bước xử lý`}
+                      </button>
+                    )}
                   </div>
 
                   <div className="rounded-lg border border-slate-200 p-3.5">
                     <div className="font-bold text-slate-800 mb-2.5 flex items-center gap-1">
                       <Bell className="w-3.5 h-3.5 text-amber-600" /> Lịch sử gửi cảnh báo
                     </div>
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                    <div className="space-y-2">
                       {detail.notifications.length === 0 ? (
                         <div className="text-slate-400">Chưa có bản ghi thông báo.</div>
                       ) : (
-                        detail.notifications.map((n: any) => (
+                        (showAllNotifications
+                          ? detail.notifications
+                          : detail.notifications.slice(0, 6)
+                        ).map((n: any) => (
                           <div key={n.id} className="rounded bg-slate-50 p-2.5 border border-slate-100">
                             <div className="flex justify-between font-semibold gap-2">
                               <span>
@@ -1145,6 +1184,17 @@ export function IncidentsPage() {
                         ))
                       )}
                     </div>
+                    {detail.notifications.length > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllNotifications((prev) => !prev)}
+                        className="mt-2.5 w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-sky-700 hover:bg-slate-100"
+                      >
+                        {showAllNotifications
+                          ? 'Thu gọn thông báo'
+                          : `Xem đầy đủ ${detail.notifications.length} thông báo`}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

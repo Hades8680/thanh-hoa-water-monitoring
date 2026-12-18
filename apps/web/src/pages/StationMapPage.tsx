@@ -46,6 +46,8 @@ export function StationMapPage() {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [range, setRange] = useState<'24h' | '7d' | '30d'>('7d');
   const [subTab, setSubTab] = useState<'charts' | 'qaqc' | 'alerts' | 'lab'>('charts');
+  const [showAllStations, setShowAllStations] = useState(false);
+  const [qaqcVisibleCount, setQaqcVisibleCount] = useState(15);
 
   // QA/QC Flagging modal state (OPERATOR only)
   const [flaggingRec, setFlaggingRec] = useState<any | null>(null);
@@ -255,14 +257,19 @@ export function StationMapPage() {
 
           {/* Compact clickable station list */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="px-3.5 sm:px-4 py-2.5 border-b border-slate-100 text-xs font-bold text-slate-800 bg-slate-50">
-              Danh sách trạm trong phạm vi ({filteredStations.length})
+            <div className="px-3.5 sm:px-4 py-2.5 border-b border-slate-100 text-xs font-bold text-slate-800 bg-slate-50 flex items-center justify-between gap-2">
+              <span>Danh sách trạm trong phạm vi ({filteredStations.length})</span>
+              {filteredStations.length > 6 && (
+                <span className="text-[11px] font-medium text-slate-500">
+                  {showAllStations ? filteredStations.length : 6}/{filteredStations.length}
+                </span>
+              )}
             </div>
-            <div className="divide-y divide-slate-100 max-h-[280px] sm:max-h-[340px] overflow-y-auto">
+            <div className="divide-y divide-slate-100">
               {mapLoading ? (
                 <div className="p-6 text-center text-xs text-slate-400">Đang tải danh sách trạm...</div>
               ) : (
-                filteredStations.map((st: any) => (
+                (showAllStations ? filteredStations : filteredStations.slice(0, 6)).map((st: any) => (
                   <button
                     key={st.id}
                     type="button"
@@ -289,6 +296,19 @@ export function StationMapPage() {
                 ))
               )}
             </div>
+            {filteredStations.length > 6 && (
+              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllStations((prev) => !prev)}
+                  className="text-xs font-semibold text-sky-700 hover:text-sky-800"
+                >
+                  {showAllStations
+                    ? 'Thu gọn danh sách trạm'
+                    : `Xem thêm ${filteredStations.length - 6} trạm khác`}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -409,8 +429,8 @@ export function StationMapPage() {
                     </div>
                   </div>
                   {/* Mobile QA/QC Cards (< md) */}
-                  <div className="md:hidden divide-y divide-slate-100 max-h-[520px] overflow-y-auto text-xs">
-                    {detail.recentRawRecords.map((rec: any) => (
+                  <div className="md:hidden divide-y divide-slate-100 text-xs">
+                    {detail.recentRawRecords.slice(0, qaqcVisibleCount).map((rec: any) => (
                       <div key={rec.id} className="p-3.5 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -463,9 +483,9 @@ export function StationMapPage() {
                   </div>
 
                   {/* Desktop QA/QC Table (>= md) */}
-                  <div className="hidden md:block overflow-x-auto max-h-[500px]">
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
-                      <thead className="bg-slate-50 sticky top-0 border-b border-slate-200 text-[11px] text-slate-600">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-600">
                         <tr>
                           <th className="py-2.5 px-3">Thời điểm đo / nhận</th>
                           <th className="py-2.5 px-3">Thông số</th>
@@ -476,7 +496,7 @@ export function StationMapPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {detail.recentRawRecords.map((rec: any) => (
+                        {detail.recentRawRecords.slice(0, qaqcVisibleCount).map((rec: any) => (
                           <tr key={rec.id} className="hover:bg-slate-50">
                             <td className="py-2.5 px-3 tabular-nums">
                               <div className="font-medium text-slate-800">
@@ -528,6 +548,28 @@ export function StationMapPage() {
                       </tbody>
                     </table>
                   </div>
+                  {detail.recentRawRecords.length > 15 && (
+                    <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 flex items-center justify-center gap-4 text-xs">
+                      {qaqcVisibleCount < detail.recentRawRecords.length && (
+                        <button
+                          type="button"
+                          onClick={() => setQaqcVisibleCount((c) => c + 15)}
+                          className="font-semibold text-sky-700 hover:text-sky-800"
+                        >
+                          Xem thêm ({detail.recentRawRecords.length - qaqcVisibleCount} bản ghi)
+                        </button>
+                      )}
+                      {qaqcVisibleCount > 15 && (
+                        <button
+                          type="button"
+                          onClick={() => setQaqcVisibleCount(15)}
+                          className="font-semibold text-slate-500 hover:text-slate-700"
+                        >
+                          Thu gọn
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 

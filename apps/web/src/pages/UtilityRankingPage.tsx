@@ -536,7 +536,7 @@ export function UtilityRankingPage() {
                   {detail.incidents.length === 0 ? (
                     <div className="text-xs text-slate-400 py-3">Không có sự cố ghi nhận.</div>
                   ) : (
-                    <div className="divide-y divide-slate-100 text-xs max-h-56 overflow-y-auto">
+                    <div className="divide-y divide-slate-100 text-xs">
                       {detail.incidents.map((inc: any) => (
                         <button
                           key={inc.id}
