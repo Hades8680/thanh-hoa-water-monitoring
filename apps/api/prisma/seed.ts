@@ -56,10 +56,111 @@ function makeCirclePolygon(lat: number, lng: number, radiusDeg = 0.035) {
   return pts;
 }
 
+const ADDITIONAL_UTILITY_ACCOUNTS = [
+  {
+    utilityCode: 'UTL-THWACO',
+    email: 'capnuoc.thanhhoa@thanhhoa.gov.vn',
+    fullName: 'Ông Nguyễn Minh Quân',
+    title: 'Phó Giám đốc Kỹ thuật — Cấp nước Thanh Hóa',
+  },
+  {
+    utilityCode: 'UTL-SAMSON',
+    email: 'capnuoc.samson@thanhhoa.gov.vn',
+    fullName: 'Ông Lê Văn Hải',
+    title: 'Giám đốc — Chi nhánh Cấp nước Sầm Sơn',
+  },
+  {
+    utilityCode: 'UTL-BIMSON',
+    email: 'capnuoc.bimson@thanhhoa.gov.vn',
+    fullName: 'Ông Trịnh Quốc Dũng',
+    title: 'Phó Giám đốc Kỹ thuật — Cấp nước Bỉm Sơn',
+  },
+  {
+    utilityCode: 'UTL-HOANGHOA',
+    email: 'capnuoc.hoanghoa@thanhhoa.gov.vn',
+    fullName: 'Ông Đỗ Thành Nam',
+    title: 'Phó Giám đốc — Cấp nước Nông thôn Hoằng Hóa',
+  },
+  {
+    utilityCode: 'UTL-QUANGXUONG',
+    email: 'capnuoc.quangxuong@thanhhoa.gov.vn',
+    fullName: 'Bà Phạm Thị Hương',
+    title: 'Trưởng phòng Kỹ thuật — Cấp nước Quảng Xương',
+  },
+  {
+    utilityCode: 'UTL-THOXUAN',
+    email: 'capnuoc.thoxuan@thanhhoa.gov.vn',
+    fullName: 'Ông Bùi Văn Long',
+    title: 'Giám đốc — Xí nghiệp Cấp nước Thọ Xuân',
+  },
+];
+
+async function ensureUtilityAccounts(passwordHash?: string) {
+  const utilities = await prisma.waterUtility.findMany({
+    select: { id: true, code: true, areaId: true },
+  });
+  const byCode = new Map(utilities.map((u) => [u.code, u]));
+  const hash = passwordHash ?? (await bcrypt.hash('Password@123', 10));
+
+  let createdCount = 0;
+  for (const spec of ADDITIONAL_UTILITY_ACCOUNTS) {
+    const utility = byCode.get(spec.utilityCode);
+    if (!utility) continue;
+
+    const existing = await prisma.user.findUnique({ where: { email: spec.email } });
+    if (!existing) {
+      await prisma.user.create({
+        data: {
+          email: spec.email,
+          passwordHash: hash,
+          fullName: spec.fullName,
+          title: spec.title,
+          role: UserRole.UTILITY,
+          utilityId: utility.id,
+          areaId: utility.areaId,
+        },
+      });
+      createdCount += 1;
+    }
+  }
+
+  // Backfill assignedToUserId for open incidents already assigned to UTILITY without a linked user
+  const unassignedUtilityIncidents = await prisma.incident.findMany({
+    where: {
+      assignedToRole: UserRole.UTILITY,
+      assignedToUserId: null,
+      workflowStatus: { not: IncidentWorkflowStatus.CLOSED },
+    },
+    select: { id: true, utilityId: true },
+  });
+
+  if (unassignedUtilityIncidents.length > 0) {
+    const utilityUsers = await prisma.user.findMany({
+      where: { role: UserRole.UTILITY, isActive: true, utilityId: { not: null } },
+      select: { id: true, utilityId: true },
+    });
+    const userByUtilityId = new Map(utilityUsers.map((u) => [u.utilityId!, u.id]));
+    for (const inc of unassignedUtilityIncidents) {
+      const uid = userByUtilityId.get(inc.utilityId);
+      if (uid) {
+        await prisma.incident.update({
+          where: { id: inc.id },
+          data: { assignedToUserId: uid },
+        });
+      }
+    }
+  }
+
+  if (createdCount > 0) {
+    console.log(`Ensured utility accounts: created ${createdCount} new water utility user(s).`);
+  }
+}
+
 async function main() {
   const existingUsers = await prisma.user.count();
   if (existingUsers > 0 && process.env.FORCE_RESEED !== 'true') {
-    console.log('Seed skipped: database already initialized. Set FORCE_RESEED=true to reset.');
+    await ensureUtilityAccounts();
+    console.log('Seed skipped: database already initialized (utility accounts verified).');
     return;
   }
 
@@ -412,6 +513,8 @@ async function main() {
     });
     userByRole[u.role] = rec.id;
   }
+
+  await ensureUtilityAccounts(defaultHash);
 
   // 6. Monitoring Stations & Devices (14 stations covering all PRD edge cases)
   type StationScenario =
