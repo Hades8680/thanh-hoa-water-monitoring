@@ -87,8 +87,19 @@ export function ThanhHoaMap({
     const map = L.map(containerRef.current, {
       center: [19.78, 105.76],
       zoom: 10,
-      scrollWheelZoom: true,
+      scrollWheelZoom: false,
     });
+
+    // Allow Ctrl + mouse wheel to zoom the map while keeping normal wheel scroll smooth for the page
+    const containerEl = containerRef.current;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        if (e.deltaY < 0) map.zoomIn();
+        else if (e.deltaY > 0) map.zoomOut();
+      }
+    };
+    containerEl.addEventListener('wheel', onWheel, { passive: false });
 
     const vietnamStreet = L.tileLayer(
       'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi',
@@ -132,6 +143,7 @@ export function ThanhHoaMap({
     mapRef.current = map;
 
     return () => {
+      containerEl.removeEventListener('wheel', onWheel);
       map.remove();
       mapRef.current = null;
       layersRef.current = null;

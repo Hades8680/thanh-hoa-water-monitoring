@@ -107,9 +107,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-dvh lg:h-screen lg:overflow-hidden bg-slate-100 text-slate-900">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[272px] lg:shrink-0 lg:flex-col bg-[#0b2239] text-slate-100 border-r border-slate-800 z-40">
+    <div className="flex min-h-dvh bg-slate-100 text-slate-900">
+      {/* Desktop Sidebar — sticky full-height so native page scrolling works smoothly everywhere */}
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-[272px] lg:shrink-0 lg:flex-col bg-[#0b2239] text-slate-100 border-r border-slate-800 z-40">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 ring-1 ring-sky-400/30">
             <Droplets className="h-6 w-6" />
@@ -252,7 +252,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0 overflow-x-clip lg:h-screen lg:overflow-y-auto">
+      <div className="flex flex-1 flex-col min-w-0 overflow-x-clip">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2 sm:px-6 sm:py-2.5 backdrop-blur shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
